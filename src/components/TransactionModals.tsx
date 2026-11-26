@@ -991,7 +991,7 @@ export const PinDeleteModal: React.FC<PinDeleteModalProps> = ({
         enteredHash === defaultHash;
 
       if (!isPinValid) {
-        setErrorMsg('Incorrect PIN. Default delete PIN is 1234.');
+        setErrorMsg('Incorrect PIN. Please try again.');
         setIsDeleting(false);
         return;
       }
@@ -1045,7 +1045,7 @@ export const PinDeleteModal: React.FC<PinDeleteModalProps> = ({
         <form onSubmit={handleConfirm} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Enter Delete PIN (Default: <span className="font-mono text-amber-400">1234</span>)
+              Enter Delete PIN *
             </label>
             <div className="relative">
               <KeyRound className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1053,7 +1053,7 @@ export const PinDeleteModal: React.FC<PinDeleteModalProps> = ({
                 type="password"
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
-                placeholder="Enter PIN (1234)"
+                placeholder="Enter PIN"
                 autoFocus
                 className="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-red-500"
               />
@@ -1138,7 +1138,7 @@ export const PinEditCustomerNameModal: React.FC<PinEditCustomerNameModalProps> =
         enteredHash === defaultHash;
 
       if (!isPinValid) {
-        setErrorMsg('Incorrect PIN. Default edit PIN is 1234.');
+        setErrorMsg('Incorrect PIN. Please try again.');
         setIsSaving(false);
         return;
       }
@@ -1207,8 +1207,7 @@ export const PinEditCustomerNameModal: React.FC<PinEditCustomerNameModalProps> =
 
           <div>
             <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              Enter PIN to Confirm Edit (Default:{' '}
-              <span className="font-mono text-amber-400">1234</span>) *
+              Enter PIN to Confirm Edit *
             </label>
             <div className="relative">
               <KeyRound className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1216,7 +1215,7 @@ export const PinEditCustomerNameModal: React.FC<PinEditCustomerNameModalProps> =
                 type="password"
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
-                placeholder="Enter PIN (1234)"
+                placeholder="Enter PIN"
                 className="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500"
               />
             </div>

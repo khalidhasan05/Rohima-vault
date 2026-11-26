@@ -3,28 +3,21 @@ import {
   ShieldCheck,
   Users,
   Lock,
-  MessageSquare,
   CheckCircle2,
   AlertCircle,
   KeyRound,
   LogOut,
   Eye,
   EyeOff,
-  Send,
-  Smartphone,
-  ExternalLink,
   Database,
 } from 'lucide-react';
 import { PermanentOperator } from '../types';
-
-export const ADMIN_ALLOWED_PHONES = ['01706454929', '01713500659'] as const;
-export type AllowedAdminPhone = (typeof ADMIN_ALLOWED_PHONES)[number];
 
 interface LoginHomePortalProps {
   operators: PermanentOperator[];
   totalCustomersCount: number;
   onOperatorAuthenticated: (operator: PermanentOperator) => void;
-  onAdminAuthenticated: (verifiedPhone: AllowedAdminPhone) => void;
+  onAdminAuthenticated: (sessionToken: string) => void;
 }
 
 export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
@@ -42,11 +35,10 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [operatorError, setOperatorError] = useState<string | null>(null);
 
-  // Admin WhatsApp 6-Digit OTP State (No Password Option)
-  const [selectedPhone, setSelectedPhone] = useState<AllowedAdminPhone>('01706454929');
-  const [generatedOtp, setGeneratedOtp] = useState<string | null>(null);
-  const [otpInput, setOtpInput] = useState('');
-  const [otpSentAt, setOtpSentAt] = useState<string | null>(null);
+  // Admin Password Login State
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
+  const [isVerifyingAdmin, setIsVerifyingAdmin] = useState(false);
   const [adminError, setAdminError] = useState<string | null>(null);
 
   const handleSelectOperatorCard = (op: PermanentOperator) => {
@@ -81,46 +73,43 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
     onOperatorAuthenticated(matchedOp);
   };
 
-  const handleSendWhatsAppCode = () => {
-    setAdminError(null);
-    if (!ADMIN_ALLOWED_PHONES.includes(selectedPhone)) {
-      setAdminError('Only 01706454929 and 01713500659 are authorized for Admin verification.');
-      return;
-    }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setGeneratedOtp(code);
-    setOtpInput('');
-    setOtpSentAt(
-      new Intl.DateTimeFormat('en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true,
-      }).format(new Date())
-    );
-  };
-
-  const handleVerifyAdminOtp = (e: React.FormEvent) => {
+  const handleAdminSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAdminError(null);
 
-    if (!generatedOtp) {
-      setAdminError('Please select a phone number and send the 6-digit WhatsApp code first.');
-      return;
-    }
-    if (otpInput.trim() !== generatedOtp) {
-      setAdminError('Invalid 6-digit verification code. Please check the WhatsApp code and retry.');
+    if (!adminPasswordInput) {
+      setAdminError('Please enter the admin password.');
       return;
     }
 
-    onAdminAuthenticated(selectedPhone);
+    setIsVerifyingAdmin(true);
+    try {
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: adminPasswordInput }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        token?: string;
+        error?: string;
+      };
+
+      if (!response.ok || !data.ok || !data.token) {
+        setAdminError(data.error || 'Incorrect admin password.');
+        setIsVerifyingAdmin(false);
+        return;
+      }
+
+      setAdminPasswordInput('');
+      onAdminAuthenticated(data.token);
+    } catch {
+      setAdminError('Unable to reach the authentication server. Please try again.');
+    } finally {
+      setIsVerifyingAdmin(false);
+    }
   };
-
-  const whatsappDeepLink = generatedOtp
-    ? `https://wa.me/88${selectedPhone}?text=${encodeURIComponent(
-        `[RohimaVault Admin Verification] Your 6-digit login code for ${selectedPhone} is: ${generatedOtp}`
-      )}`
-    : '#';
 
   return (
     <div className="max-w-xl mx-auto my-6 space-y-5">
@@ -171,8 +160,8 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            <Smartphone className="w-4 h-4" />
-            <span>Admin Login (WhatsApp OTP)</span>
+            <ShieldCheck className="w-4 h-4" />
+            <span>Admin Login</span>
           </button>
         </div>
 
@@ -226,7 +215,7 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
                 type="text"
                 value={usernameInput}
                 onChange={(e) => setUsernameInput(e.target.value)}
-                placeholder="Pranta, Malek, or Milon"
+                placeholder="Enter operator username"
                 className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -241,7 +230,7 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
                   type={showPassword ? 'text' : 'password'}
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder="Enter operator password (default: 1234)"
+                  placeholder="Enter operator password"
                   className="w-full pl-9 pr-10 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500"
                 />
                 <button
@@ -253,10 +242,6 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-xs text-slate-500 mt-1.5">
-                Default password is <span className="font-mono text-slate-300">1234</span> unless
-                modified by the Admin.
-              </p>
             </div>
 
             <button
@@ -267,16 +252,16 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
             </button>
           </form>
         ) : (
-          /* OPTION 2: ADMIN LOGIN (WhatsApp 6-Digit Code ONLY — No Password Option) */
-          <div className="space-y-4">
+          /* OPTION 2: ADMIN LOGIN (Password Protected) */
+          <form onSubmit={handleAdminSubmit} className="space-y-4">
             <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1">
               <div className="font-semibold text-white flex items-center gap-1.5">
-                <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Passwordless WhatsApp 6-Digit Verification</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                <span>Admin Panel Access</span>
               </div>
               <p className="text-slate-400 leading-relaxed">
-                Admin login has no password option. Select one of the two authorized Admin numbers
-                below to receive a 6-digit verification code via WhatsApp.
+                Enter the Admin password to manage usernames and passwords for the 3 permanent
+                operators.
               </p>
             </div>
 
@@ -287,121 +272,43 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
               </div>
             )}
 
-            {/* Phone Number Selector: Strictly 01706454929 and 01713500659 */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-2">
-                Select Authorized Admin WhatsApp Number
+              <label className="block text-xs font-medium text-slate-300 mb-1">
+                Admin Password
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {ADMIN_ALLOWED_PHONES.map((phone, index) => {
-                  const isSelected = selectedPhone === phone;
-                  return (
-                    <button
-                      key={phone}
-                      type="button"
-                      onClick={() => {
-                        setSelectedPhone(phone);
-                        setGeneratedOtp(null);
-                        setOtpInput('');
-                        setAdminError(null);
-                      }}
-                      className={`p-3.5 rounded-lg border text-left transition-colors flex items-center justify-between ${
-                        isSelected
-                          ? 'bg-emerald-950/40 border-emerald-500 text-white'
-                          : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
-                      }`}
-                    >
-                      <div>
-                        <div className="text-[11px] text-slate-400">
-                          Admin Number 0{index + 1}
-                        </div>
-                        <div className="text-sm font-mono font-semibold text-white mt-0.5 tabular-nums">
-                          {phone}
-                        </div>
-                      </div>
-                      <div
-                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                          isSelected ? 'border-emerald-400 bg-emerald-500/20' : 'border-slate-700'
-                        }`}
-                      >
-                        {isSelected && <div className="w-2 h-2 rounded-full bg-emerald-400" />}
-                      </div>
-                    </button>
-                  );
-                })}
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type={showAdminPassword ? 'text' : 'password'}
+                  value={adminPasswordInput}
+                  onChange={(e) => setAdminPasswordInput(e.target.value)}
+                  placeholder="Enter admin password"
+                  autoFocus
+                  className="w-full pl-9 pr-10 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAdminPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  aria-label="Toggle admin password visibility"
+                >
+                  {showAdminPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
               </div>
             </div>
 
             <button
-              type="button"
-              onClick={handleSendWhatsAppCode}
-              className="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              type="submit"
+              disabled={isVerifyingAdmin}
+              className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-semibold transition-colors"
             >
-              <Send className="w-3.5 h-3.5" />
-              <span>
-                {generatedOtp
-                  ? `Resend 6-Digit Code to ${selectedPhone}`
-                  : `Send 6-Digit WhatsApp Code to ${selectedPhone}`}
-              </span>
+              {isVerifyingAdmin ? 'Verifying...' : 'Sign In to Admin Panel'}
             </button>
-
-            {generatedOtp && (
-              <form onSubmit={handleVerifyAdminOtp} className="space-y-4 pt-2 border-t border-slate-800">
-                {/* WhatsApp Gateway Dispatch Notification */}
-                <div className="p-3.5 rounded-lg bg-emerald-950/50 border border-emerald-800/80 space-y-2 text-xs">
-                  <div className="flex items-center justify-between text-emerald-300 font-medium">
-                    <span className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>WhatsApp Code Dispatched to {selectedPhone}</span>
-                    </span>
-                    <span className="font-mono text-[11px] text-emerald-400/80 tabular-nums">
-                      {otpSentAt}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div className="text-slate-300">
-                      WhatsApp 6-Digit Code:{' '}
-                      <span className="font-mono font-bold text-sm text-white tracking-widest bg-slate-900 px-2 py-0.5 rounded border border-emerald-700/60 tabular-nums">
-                        {generatedOtp}
-                      </span>
-                    </div>
-                    <a
-                      href={whatsappDeepLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-emerald-300 hover:text-white underline font-medium"
-                    >
-                      <span>Open in WhatsApp</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">
-                    Enter 6-Digit WhatsApp Verification Code
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={otpInput}
-                    onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="Enter 6-digit code"
-                    autoFocus
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-emerald-500/60 rounded-lg text-center text-base font-mono font-bold tracking-[0.3em] text-white focus:outline-none focus:border-emerald-400 tabular-nums"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition-colors"
-                >
-                  Verify 6-Digit Code & Enter Admin Panel
-                </button>
-              </form>
-            )}
-          </div>
+          </form>
         )}
       </div>
 
@@ -420,14 +327,12 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
 };
 
 interface AdminOperatorPanelProps {
-  verifiedAdminPhone: AllowedAdminPhone;
   operators: PermanentOperator[];
   onSaveOperators: (updatedOperators: PermanentOperator[]) => Promise<void>;
   onLogoutAdmin: () => void;
 }
 
 export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
-  verifiedAdminPhone,
   operators,
   onSaveOperators,
   onLogoutAdmin,
@@ -503,7 +408,7 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
           <div>
             <div className="text-xs font-semibold text-emerald-400 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" />
-              <span>Admin Portal Verified via WhatsApp ({verifiedAdminPhone})</span>
+              <span>Admin Session Verified</span>
             </div>
             <h1 className="text-2xl font-bold text-white mt-1">
               Permanent Operator Credentials Management

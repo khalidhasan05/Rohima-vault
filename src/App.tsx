@@ -50,7 +50,6 @@ import {
 } from './components/TransactionModals';
 import {
   AdminOperatorPanel,
-  AllowedAdminPhone,
   LoginHomePortal,
 } from './components/AuthAndAdminPortal';
 
@@ -223,8 +222,7 @@ export default function App() {
   // Portal Session State: null = Login/Home screen, 'OPERATOR' = Credit Ledger, 'ADMIN' = Admin Panel
   const [activeOperatorSession, setActiveOperatorSession] =
     useState<PermanentOperator | null>(null);
-  const [verifiedAdminPhone, setVerifiedAdminPhone] =
-    useState<AllowedAdminPhone | null>(null);
+  const [adminSessionToken, setAdminSessionToken] = useState<string | null>(null);
 
   // Website Self-Contained Persistent Ledger Database
   const [customers, setCustomers] = useState<Customer[]>(loadStoredCustomers);
@@ -1210,10 +1208,10 @@ export default function App() {
             >
               Issue Credit
             </button>
-          ) : verifiedAdminPhone ? (
+          ) : adminSessionToken ? (
             <button
               type="button"
-              onClick={() => setVerifiedAdminPhone(null)}
+              onClick={() => setAdminSessionToken(null)}
               className="px-4 py-2 text-xs font-semibold text-white bg-slate-800 rounded-lg hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
             >
               Switch to Operator Login
@@ -1245,16 +1243,15 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6">
-        {verifiedAdminPhone ? (
+        {adminSessionToken ? (
           /* Dedicated Admin Panel: Strictly edits usernames and passwords of the 3 permanent operators */
           <AdminOperatorPanel
-            verifiedAdminPhone={verifiedAdminPhone}
             operators={operators}
             onSaveOperators={handleAdminSaveOperators}
-            onLogoutAdmin={() => setVerifiedAdminPhone(null)}
+            onLogoutAdmin={() => setAdminSessionToken(null)}
           />
         ) : !activeOperatorSession ? (
-          /* Home / Login Portal: Two Options — Operator (Pranta, Malek, Milon) vs Admin (WhatsApp 6-digit OTP) */
+          /* Home / Login Portal: Two Options — Operator (Pranta, Malek, Milon) vs Admin (Password) */
           <LoginHomePortal
             operators={operators}
             totalCustomersCount={customers.length}
@@ -1262,9 +1259,9 @@ export default function App() {
               setActiveOperatorSession(op);
               showToast(`Logged in as Permanent Operator: ${op.username}`);
             }}
-            onAdminAuthenticated={(phone) => {
-              setVerifiedAdminPhone(phone);
-              showToast(`Admin verified via WhatsApp (${phone}).`);
+            onAdminAuthenticated={(token) => {
+              setAdminSessionToken(token);
+              showToast('Admin session authenticated.');
             }}
           />
         ) : (
@@ -1284,7 +1281,7 @@ export default function App() {
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="text-emerald-400">
-                    Instant Update Active (PIN 1234 required only for Delete)
+                    Instant Update Active (PIN required for Delete &amp; Name Edit)
                   </span>
                 </div>
               </div>
@@ -1395,7 +1392,7 @@ export default function App() {
                       {customers.length} Accounts ({overdueCustomersCount} Overdue)
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">
-                      Delete wrong entry anytime with PIN 1234
+                      Delete wrong entry anytime with PIN
                     </div>
                   </div>
                 </div>
@@ -1557,7 +1554,7 @@ export default function App() {
                         </h2>
                         <p className="text-xs text-slate-400 mt-0.5">
                           Click any customer to open their dedicated dashboard, issue credit, or
-                          delete any wrong entry with PIN 1234.
+                          delete any wrong entry with PIN.
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -1670,7 +1667,7 @@ export default function App() {
                                         setEditingNameCustomer(cust);
                                       }}
                                       className="p-1 rounded text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-colors"
-                                      title="Edit Customer Name (PIN 1234)"
+                                      title="Edit Customer Name (PIN required)"
                                     >
                                       <Edit3 className="w-3 h-3" />
                                     </button>
@@ -1787,9 +1784,8 @@ export default function App() {
                       </h3>
                       <p className="text-xs text-slate-400 mt-0.5">
                         Click any customer name or transaction to open their profile, or click{' '}
-                        <span className="text-red-400 font-medium">Delete</span> (PIN{' '}
-                        <span className="font-mono text-amber-400">1234</span>) to remove a wrong
-                        entry.
+                        <span className="text-red-400 font-medium">Delete</span> (PIN required) to
+                        remove a wrong entry.
                       </p>
                     </div>
 
@@ -1856,7 +1852,7 @@ export default function App() {
                                   handleRequestDeleteTransaction(tx);
                                 }}
                                 className="py-1.5 px-2.5 rounded-md border border-red-800/70 bg-red-950/40 hover:bg-red-900/70 text-red-200 inline-flex items-center gap-1 text-xs font-medium transition-colors"
-                                title="Delete this entry (PIN 1234)"
+                                title="Delete this entry (PIN required)"
                               >
                                 <Trash2 className="w-3 h-3 text-red-400" />
                                 <span>Delete</span>
