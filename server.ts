@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +10,10 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
+
+// Fixed, non-user-controlled paths for server-side sheet persistence
+const DATA_DIR = path.resolve(__dirname, 'src', 'data');
+const MAIN_SHEET_PATH = path.resolve(DATA_DIR, 'mainSheet.json');
 
 // Salted scrypt digest of the configured admin password (used when ADMIN_PASSWORD env var is unset)
 const ADMIN_PASS_SALT = '653c04dfd5d9bb4c3fd136feeeb2a2a1';
@@ -23,7 +28,21 @@ const SESSION_SECRET =
 
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
 
-// Simple in-memory rate limiter for admin login attempts
+interface OperatorRecord {
+  seatId: 'SEAT_1' | 'SEAT_2' | 'SEAT_3';
+  role: 'OWNER' | 'OPERATOR_SEAT_2' | 'OPERATOR_SEAT_3';
+  defaultLabel: string;
+  username: string;
+  password: string;
+}
+
+let serverOperators: OperatorRecord[] = [
+  { seatId: 'SEAT_1', role: 'OWNER', defaultLabel: 'Pranta', username: 'Pranta', password: '1234' },
+  { seatId: 'SEAT_2', role: 'OPERATOR_SEAT_2', defaultLabel: 'Malek', username: 'Malek', password: '1234' },
+  { seatId: 'SEAT_3', role: 'OPERATOR_SEAT_3', defaultLabel: 'Milon', username: 'Milon', password: '1234' },
+];
+
+// Simple in-memory rate limiter for login attempts
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 const MAX_ATTEMPTS = 10;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -42,10 +61,17 @@ function verifyAdminPassword(candidate: string): boolean {
   return crypto.timingSafeEqual(derived, expected);
 }
 
-function issueAdminToken(): string {
+function constantTimeStringEqual(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a).digest();
+  const hashB = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function issueSessionToken(role: 'ADMIN' | 'OPERATOR', subject: string): string {
   const payload = Buffer.from(
     JSON.stringify({
-      role: 'ADMIN',
+      role,
+      sub: subject,
       iat: Date.now(),
       exp: Date.now() + SESSION_TTL_MS,
       nonce: crypto.randomBytes(12).toString('hex'),
@@ -58,9 +84,12 @@ function issueAdminToken(): string {
   return `${payload}.${sig}`;
 }
 
-function verifyAdminToken(token: string): boolean {
+function verifySessionToken(
+  token: string,
+  allowedRoles: Array<'ADMIN' | 'OPERATOR'>
+): { role: 'ADMIN' | 'OPERATOR'; sub: string } | null {
   const parts = token.split('.');
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [payload, sig] = parts;
   const expectedSig = crypto
     .createHmac('sha256', SESSION_SECRET)
@@ -68,26 +97,51 @@ function verifyAdminToken(token: string): boolean {
     .digest('base64url');
   const a = Buffer.from(sig);
   const b = Buffer.from(expectedSig);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
 
   try {
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
       role?: string;
+      sub?: string;
       exp?: number;
     };
-    return parsed.role === 'ADMIN' && typeof parsed.exp === 'number' && parsed.exp > Date.now();
+    if (
+      (parsed.role === 'ADMIN' || parsed.role === 'OPERATOR') &&
+      allowedRoles.includes(parsed.role) &&
+      typeof parsed.exp === 'number' &&
+      parsed.exp > Date.now()
+    ) {
+      return { role: parsed.role, sub: typeof parsed.sub === 'string' ? parsed.sub : '' };
+    }
+    return null;
   } catch {
-    return false;
+    return null;
+  }
+}
+
+function extractBearer(authHeader: string | undefined): string {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return '';
+  return authHeader.slice(7).trim();
+}
+
+function readMainSheetFile(): Record<string, unknown> | null {
+  try {
+    if (!fs.existsSync(MAIN_SHEET_PATH)) return null;
+    const raw = fs.readFileSync(MAIN_SHEET_PATH, 'utf8');
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
   }
 }
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '64kb' }));
+  app.use(express.json({ limit: '2mb' }));
 
   // Admin Password Verification Endpoint
   app.post('/api/admin/login', (req, res) => {
-    const clientKey = req.ip || 'unknown';
+    const clientKey = `admin:${req.ip || 'unknown'}`;
     const now = Date.now();
     const record = loginAttempts.get(clientKey);
     if (record && record.resetAt > now && record.count >= MAX_ATTEMPTS) {
@@ -114,19 +168,142 @@ async function startServer() {
     }
 
     loginAttempts.delete(clientKey);
-    const token = issueAdminToken();
+    const token = issueSessionToken('ADMIN', 'admin');
     res.json({ ok: true, token });
   });
 
   // Verify Bearer Admin Session Token
   app.get('/api/admin/session', (req, res) => {
-    const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-    if (!token || !verifyAdminToken(token)) {
+    const token = extractBearer(req.headers.authorization);
+    if (!token || !verifySessionToken(token, ['ADMIN'])) {
       res.status(401).json({ ok: false });
       return;
     }
     res.json({ ok: true });
+  });
+
+  // Admin updates server-side operator credentials list
+  app.post('/api/admin/operators', (req, res) => {
+    const token = extractBearer(req.headers.authorization);
+    if (!token || !verifySessionToken(token, ['ADMIN'])) {
+      res.status(401).json({ error: 'Admin authorization required.' });
+      return;
+    }
+
+    const incoming = req.body?.operators;
+    if (!Array.isArray(incoming) || incoming.length !== 3) {
+      res.status(400).json({ error: 'Exactly 3 operator seats are required.' });
+      return;
+    }
+
+    const validSeats: Array<'SEAT_1' | 'SEAT_2' | 'SEAT_3'> = ['SEAT_1', 'SEAT_2', 'SEAT_3'];
+    const cleaned: OperatorRecord[] = [];
+    for (let i = 0; i < 3; i++) {
+      const op = incoming[i];
+      if (
+        !op ||
+        typeof op.username !== 'string' ||
+        typeof op.password !== 'string' ||
+        !op.username.trim() ||
+        !op.password.trim()
+      ) {
+        res.status(400).json({ error: 'Invalid operator payload.' });
+        return;
+      }
+      cleaned.push({
+        seatId: validSeats[i],
+        role: serverOperators[i].role,
+        defaultLabel: serverOperators[i].defaultLabel,
+        username: op.username.trim().slice(0, 60),
+        password: op.password.trim().slice(0, 60),
+      });
+    }
+
+    serverOperators = cleaned;
+    res.json({ ok: true });
+  });
+
+  // Operator Session Token Issuance (for syncing mainSheet.json safely)
+  app.post('/api/operator/login', (req, res) => {
+    const clientKey = `op:${req.ip || 'unknown'}`;
+    const now = Date.now();
+    const record = loginAttempts.get(clientKey);
+    if (record && record.resetAt > now && record.count >= MAX_ATTEMPTS) {
+      res.status(429).json({
+        error: 'Too many failed login attempts. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const matched = serverOperators.find(
+      (op) => op.username.toLowerCase() === username.toLowerCase()
+    );
+
+    if (!matched || !constantTimeStringEqual(password, matched.password)) {
+      const nextCount = record && record.resetAt > now ? record.count + 1 : 1;
+      loginAttempts.set(clientKey, {
+        count: nextCount,
+        resetAt: record && record.resetAt > now ? record.resetAt : now + WINDOW_MS,
+      });
+      res.status(401).json({ error: 'Invalid operator credentials.' });
+      return;
+    }
+
+    loginAttempts.delete(clientKey);
+    const token = issueSessionToken('OPERATOR', matched.username);
+    res.json({ ok: true, token });
+  });
+
+  // Read Main Default Sheet (authenticated operators/admin)
+  app.get('/api/ledger', (req, res) => {
+    const token = extractBearer(req.headers.authorization);
+    if (!token || !verifySessionToken(token, ['OPERATOR', 'ADMIN'])) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    const sheet = readMainSheetFile();
+    res.json({ ok: true, sheet });
+  });
+
+  // Persist Current Sheet as Default Main Sheet in src/data/mainSheet.json
+  app.post('/api/ledger/save', (req, res) => {
+    const token = extractBearer(req.headers.authorization);
+    if (!token || !verifySessionToken(token, ['OPERATOR', 'ADMIN'])) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+
+    const { customers, transactions, auditLogs } = req.body ?? {};
+    if (
+      !Array.isArray(customers) ||
+      !Array.isArray(transactions) ||
+      !Array.isArray(auditLogs) ||
+      customers.length > 5000 ||
+      transactions.length > 25000 ||
+      auditLogs.length > 25000
+    ) {
+      res.status(400).json({ error: 'Invalid ledger payload.' });
+      return;
+    }
+
+    try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      const snapshot = {
+        synced: true,
+        updatedAt: new Date().toISOString(),
+        customers,
+        transactions,
+        auditLogs,
+      };
+      fs.writeFileSync(MAIN_SHEET_PATH, JSON.stringify(snapshot, null, 2), 'utf8');
+      res.json({ ok: true, updatedAt: snapshot.updatedAt });
+    } catch {
+      res.status(500).json({ error: 'Failed to save main sheet.' });
+    }
   });
 
   if (!IS_PROD) {

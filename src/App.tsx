@@ -11,7 +11,6 @@ import {
   Clock,
   LogOut,
   ArrowUpRight,
-  Database,
   Trash2,
   Download,
   Edit3,
@@ -35,10 +34,8 @@ import {
   isDateOverdue,
   sanitizeId,
 } from './utils/security';
-import {
-  buildInitialLedgerFromUploadedSheet,
-  UPLOADED_SHEET_TOTAL_DUE,
-} from './utils/importedSheetData';
+import { buildInitialLedgerFromUploadedSheet } from './utils/importedSheetData';
+import mainSheetSnapshot from './data/mainSheet.json';
 import { CustomerDashboard } from './components/CustomerDashboard';
 import {
   IssueCreditModal,
@@ -84,8 +81,6 @@ const LOCAL_CUSTOMERS_KEY = 'petrovault_website_customers_v3';
 const LOCAL_TRANSACTIONS_KEY = 'petrovault_website_transactions_v3';
 const LOCAL_AUDIT_LOGS_KEY = 'petrovault_website_audit_logs_v3';
 
-const INITIAL_UPLOADED_LEDGER = buildInitialLedgerFromUploadedSheet();
-
 function reviveTimestamp(val: unknown): Timestamp {
   if (val instanceof Timestamp) return val;
   if (val && typeof val === 'object') {
@@ -96,6 +91,40 @@ function reviveTimestamp(val: unknown): Timestamp {
   }
   return Timestamp.now();
 }
+
+function buildDefaultMainSheet(): {
+  customers: Customer[];
+  transactions: CreditTransaction[];
+  auditLogs: AuditLog[];
+} {
+  const snap = mainSheetSnapshot as {
+    synced?: boolean;
+    customers?: Customer[];
+    transactions?: CreditTransaction[];
+    auditLogs?: AuditLog[];
+  };
+  if (snap?.synced && Array.isArray(snap.customers) && snap.customers.length > 0) {
+    return {
+      customers: snap.customers.map((c) => ({
+        ...c,
+        createdAt: reviveTimestamp(c.createdAt),
+        updatedAt: reviveTimestamp(c.updatedAt),
+      })),
+      transactions: (snap.transactions || []).map((tx) => ({
+        ...tx,
+        createdAt: reviveTimestamp(tx.createdAt),
+        updatedAt: reviveTimestamp(tx.updatedAt),
+      })),
+      auditLogs: (snap.auditLogs || []).map((log) => ({
+        ...log,
+        createdAt: reviveTimestamp(log.createdAt),
+      })),
+    };
+  }
+  return buildInitialLedgerFromUploadedSheet();
+}
+
+const DEFAULT_MAIN_SHEET = buildDefaultMainSheet();
 
 function loadStoredOperators(): PermanentOperator[] {
   try {
@@ -128,7 +157,7 @@ function loadStoredCustomers(): Customer[] {
   } catch {
     // ignore
   }
-  return INITIAL_UPLOADED_LEDGER.customers;
+  return DEFAULT_MAIN_SHEET.customers;
 }
 
 function loadStoredTransactions(): CreditTransaction[] {
@@ -147,7 +176,7 @@ function loadStoredTransactions(): CreditTransaction[] {
   } catch {
     // ignore
   }
-  return INITIAL_UPLOADED_LEDGER.transactions;
+  return DEFAULT_MAIN_SHEET.transactions;
 }
 
 function loadStoredAuditLogs(): AuditLog[] {
@@ -165,7 +194,7 @@ function loadStoredAuditLogs(): AuditLog[] {
   } catch {
     // ignore
   }
-  return INITIAL_UPLOADED_LEDGER.auditLogs;
+  return DEFAULT_MAIN_SHEET.auditLogs;
 }
 
 /**
@@ -222,6 +251,7 @@ export default function App() {
   // Portal Session State: null = Login/Home screen, 'OPERATOR' = Credit Ledger, 'ADMIN' = Admin Panel
   const [activeOperatorSession, setActiveOperatorSession] =
     useState<PermanentOperator | null>(null);
+  const [operatorSessionToken, setOperatorSessionToken] = useState<string | null>(null);
   const [adminSessionToken, setAdminSessionToken] = useState<string | null>(null);
 
   // Website Self-Contained Persistent Ledger Database
@@ -292,6 +322,31 @@ export default function App() {
       // ignore
     }
   }, [auditLogs]);
+
+  // Keep the project's default main sheet file (src/data/mainSheet.json) synced with the active ledger
+  useEffect(() => {
+    const token = operatorSessionToken || adminSessionToken;
+    if (!token) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void fetch('/api/ledger/save', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ customers, transactions, auditLogs }),
+        signal: controller.signal,
+      }).catch(() => {
+        // Static deployment fallback: localStorage remains active
+      });
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [customers, transactions, auditLogs, operatorSessionToken, adminSessionToken]);
 
   // Active Operator Identity (Pranta, Malek, or Milon)
   const currentOperatorName = activeOperatorSession?.username || 'Pranta';
@@ -380,6 +435,20 @@ export default function App() {
     setActiveOperatorSession((prev) =>
       prev ? updatedOps.find((o) => o.seatId === prev.seatId) || prev : null
     );
+    if (adminSessionToken) {
+      try {
+        await fetch('/api/admin/operators', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${adminSessionToken}`,
+          },
+          body: JSON.stringify({ operators: updatedOps }),
+        });
+      } catch {
+        // Static deployment fallback
+      }
+    }
     showToast(
       `Admin updated permanent operators: ${updatedOps.map((o) => o.username).join(', ')}`
     );
@@ -411,28 +480,6 @@ export default function App() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     showToast('Downloaded Credit Ledger Sheet CSV from website.');
-  };
-
-  // Reset / Reload the 36-Customer Uploaded Sheet (৳ 2,99,519) — Protected by PIN so accidental clicks don't wipe new entries
-  const handleReloadUploadedSheet = () => {
-    setPendingDeleteRequest({
-      title: 'Reset Ledger to Uploaded 36-Customer Sheet (৳ 2,99,519)',
-      summary:
-        'This will reset the website ledger back to the original 36 customers from your uploaded sheet totaling ৳ 2,99,519.',
-      amountImpactLabel: `Total Balance Reset: ${formatSouthAsianCurrency(UPLOADED_SHEET_TOTAL_DUE)}`,
-      onConfirmDelete: () => {
-        const seeded = buildInitialLedgerFromUploadedSheet(
-          ['owner@petrovault.local'],
-          currentOperatorName,
-          currentOperatorEmail
-        );
-        setCustomers(seeded.customers);
-        setTransactions(seeded.transactions);
-        setAuditLogs((prev) => [seeded.auditLogs[0], ...prev]);
-        setSelectedCustomerId(null);
-        showToast('Website ledger reset to the 36-Customer Credit Sheet (৳ 2,99,519).');
-      },
-    });
   };
 
   // 1. Add a New Customer (Immediate — No Owner Authorization Gate!)
@@ -1255,8 +1302,9 @@ export default function App() {
           <LoginHomePortal
             operators={operators}
             totalCustomersCount={customers.length}
-            onOperatorAuthenticated={(op) => {
+            onOperatorAuthenticated={(op, token) => {
               setActiveOperatorSession(op);
+              setOperatorSessionToken(token);
               showToast(`Logged in as Permanent Operator: ${op.username}`);
             }}
             onAdminAuthenticated={(token) => {
@@ -1298,15 +1346,6 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={handleReloadUploadedSheet}
-                  className="py-1.5 px-3 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Database className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Reset to Uploaded Sheet (৳ 2,99,519)</span>
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => setIsNewCustomerOpen(true)}
                   className="py-1.5 px-3 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
                 >
@@ -1331,6 +1370,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setActiveOperatorSession(null);
+                    setOperatorSessionToken(null);
                     setSelectedCustomerId(null);
                   }}
                   className="py-1.5 px-3 rounded-lg border border-slate-800 hover:bg-slate-900 text-slate-300 hover:text-white text-xs inline-flex items-center gap-1.5 transition-colors"

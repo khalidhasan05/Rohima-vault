@@ -16,7 +16,7 @@ import { PermanentOperator } from '../types';
 interface LoginHomePortalProps {
   operators: PermanentOperator[];
   totalCustomersCount: number;
-  onOperatorAuthenticated: (operator: PermanentOperator) => void;
+  onOperatorAuthenticated: (operator: PermanentOperator, sessionToken: string | null) => void;
   onAdminAuthenticated: (sessionToken: string) => void;
 }
 
@@ -47,7 +47,7 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
     setOperatorError(null);
   };
 
-  const handleOperatorSubmit = (e: React.FormEvent) => {
+  const handleOperatorSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setOperatorError(null);
 
@@ -70,7 +70,24 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
       return;
     }
 
-    onOperatorAuthenticated(matchedOp);
+    let token: string | null = null;
+    try {
+      const res = await fetch('/api/operator/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: matchedOp.username, password: passwordInput }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { ok?: boolean; token?: string };
+        if (data.ok && data.token) {
+          token = data.token;
+        }
+      }
+    } catch {
+      // Static hosting fallback: continue with local session
+    }
+
+    onOperatorAuthenticated(matchedOp, token);
   };
 
   const handleAdminSubmit = async (e: React.FormEvent) => {
