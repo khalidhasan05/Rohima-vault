@@ -1,0 +1,587 @@
+{
+  "entities": {
+    "VaultConfig": {
+      "title": "VaultConfig",
+      "description": "Configuration for the 3-person fuel pump credit ledger vault, including the 3 allowed operator emails, owner master PIN hash, and WebAuthn biometric credential ID.",
+      "type": "object",
+      "properties": {
+        "stationName": {
+          "type": "string",
+          "description": "Name of the fuel station",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the primary station owner",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of Seat 1 (Station Owner)",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "seat2Email": {
+          "type": "string",
+          "description": "Email address of Seat 2 (Authorized Manager/Operator 1)",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "seat3Email": {
+          "type": "string",
+          "description": "Email address of Seat 3 (Authorized Manager/Operator 2)",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "seat2Name": {
+          "type": "string",
+          "description": "Display label of Seat 2 operator",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "seat3Name": {
+          "type": "string",
+          "description": "Display label of Seat 3 operator",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "authorizedEmails": {
+          "type": "array",
+          "description": "Bounded list of up to 3 authorized operator email addresses",
+          "maxLength": 3
+        },
+        "ownerPinHash": {
+          "type": "string",
+          "description": "SHA-256 hash of the owner authorization password/PIN",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "biometricCredentialId": {
+          "type": "string",
+          "description": "Registered WebAuthn passkey/fingerprint credential ID for the owner device",
+          "minLength": 0,
+          "maxLength": 256
+        },
+        "biometricLabel": {
+          "type": "string",
+          "description": "Device label for registered owner fingerprint sensor",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "op1Username": {
+          "type": "string",
+          "description": "Permanent Operator 1 username (default: Pranta)",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "op1Password": {
+          "type": "string",
+          "description": "Permanent Operator 1 password managed by Admin",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "op2Username": {
+          "type": "string",
+          "description": "Permanent Operator 2 username (default: Malek)",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "op2Password": {
+          "type": "string",
+          "description": "Permanent Operator 2 password managed by Admin",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "op3Username": {
+          "type": "string",
+          "description": "Permanent Operator 3 username (default: Milon)",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "op3Password": {
+          "type": "string",
+          "description": "Permanent Operator 3 password managed by Admin",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "driveAccountEmail": {
+          "type": "string",
+          "description": "Currently linked Google Account email for Google Drive & Google Sheets sync",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "driveFolderId": {
+          "type": "string",
+          "description": "Active Google Drive folder ID storing the station spreadsheets",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "driveFolderName": {
+          "type": "string",
+          "description": "Active Google Drive folder name",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "driveSpreadsheetId": {
+          "type": "string",
+          "description": "Active Google Spreadsheet ID inside the Google Drive folder",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "driveSpreadsheetTitle": {
+          "type": "string",
+          "description": "Active Google Spreadsheet title",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "driveLastSyncedIso": {
+          "type": "string",
+          "description": "ISO timestamp of last Google Sheets sync",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "description": "Email of the user who last updated the vault configuration",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": [
+        "stationName",
+        "ownerUid",
+        "ownerEmail",
+        "seat2Email",
+        "seat3Email",
+        "seat2Name",
+        "seat3Name",
+        "authorizedEmails",
+        "ownerPinHash",
+        "biometricCredentialId",
+        "biometricLabel",
+        "updatedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "A fuel pump credit customer (fleet, transport agency, contractor, or vehicle owner) with real-time pending dues and due date tracking.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Customer or account holder full name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "companyOrFleet": {
+          "type": "string",
+          "description": "Company, transport fleet, or business name",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Primary contact phone number",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "vehicleNumbers": {
+          "type": "string",
+          "description": "Comma-separated registered vehicle/truck numbers",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "creditLimit": {
+          "type": "number",
+          "description": "Approved maximum credit limit"
+        },
+        "totalCreditIssued": {
+          "type": "number",
+          "description": "Cumulative fuel sold on credit to this customer"
+        },
+        "totalPaid": {
+          "type": "number",
+          "description": "Cumulative credit payments settled by this customer"
+        },
+        "outstandingBalance": {
+          "type": "number",
+          "description": "Current net pending credit balance (totalCreditIssued - totalPaid)"
+        },
+        "nextDueDate": {
+          "type": "string",
+          "description": "Next scheduled payment due date (YYYY-MM-DD)",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "OVERDUE", "SETTLED", "WATCHLIST"],
+          "description": "Current credit standing of the customer"
+        },
+        "authorizedEmails": {
+          "type": "array",
+          "description": "Bounded list of up to 3 authorized operator emails allowed to access this customer",
+          "maxLength": 3
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of the operator who created this customer record",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdByEmail": {
+          "type": "string",
+          "description": "Email of the operator who created this customer record",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "description": "Email of the operator who last modified this customer",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "updatedByName": {
+          "type": "string",
+          "description": "Name of the operator who last modified this customer",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "lastAuthMethod": {
+          "type": "string",
+          "enum": ["OWNER_PIN", "OWNER_FINGERPRINT"],
+          "description": "Owner authorization method used for the most recent update"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "companyOrFleet",
+        "phone",
+        "vehicleNumbers",
+        "creditLimit",
+        "totalCreditIssued",
+        "totalPaid",
+        "outstandingBalance",
+        "nextDueDate",
+        "status",
+        "authorizedEmails",
+        "createdByUid",
+        "createdByEmail",
+        "updatedByEmail",
+        "updatedByName",
+        "lastAuthMethod",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CreditTransaction": {
+      "title": "CreditTransaction",
+      "description": "A sell-on-credit fuel dispensation or credit repayment transaction linked to a customer, with accountability metadata.",
+      "type": "object",
+      "properties": {
+        "customerId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the customer in /customers/{customerId}",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Snapshot of the customer name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "type": "string",
+          "enum": ["CREDIT_SALE", "PAYMENT_RECEIVED"],
+          "description": "Whether fuel was sold on credit or a payment was collected"
+        },
+        "fuelType": {
+          "type": "string",
+          "enum": ["DIESEL", "OCTANE", "PETROL", "LUBRICANT", "CASH", "PAYMENT"],
+          "description": "Fuel product or CASH dispensed on credit, or PAYMENT for repayments"
+        },
+        "liters": {
+          "type": "number",
+          "description": "Volume in liters dispensed (0 for payment receipts)"
+        },
+        "ratePerLiter": {
+          "type": "number",
+          "description": "Unit price per liter at the time of credit sale"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Total monetary amount of the credit sale or payment"
+        },
+        "vehicleNumber": {
+          "type": "string",
+          "description": "Vehicle registration number that took fuel or reference",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "voucherNo": {
+          "type": "string",
+          "description": "Physical credit slip / memo / receipt number",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Promised settlement due date (YYYY-MM-DD)",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "SETTLED", "OVERDUE", "DISPUTED"],
+          "description": "Current settlement status of this credit entry"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Operator remarks or status update reason",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "authorizedEmails": {
+          "type": "array",
+          "description": "Bounded list of up to 3 authorized operator emails",
+          "maxLength": 3
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of the operator who created this transaction",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdByEmail": {
+          "type": "string",
+          "description": "Email of the operator who created this transaction",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "createdByName": {
+          "type": "string",
+          "description": "Display name of the operator who created this transaction",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "UID of the operator who last updated the transaction status",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "description": "Email of the operator who last updated the transaction status",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "updatedByName": {
+          "type": "string",
+          "description": "Name of the operator who last updated the transaction status",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "authMethod": {
+          "type": "string",
+          "enum": ["OWNER_PIN", "OWNER_FINGERPRINT"],
+          "description": "Owner authorization method that approved this transaction or status change"
+        },
+        "statusHistorySummary": {
+          "type": "string",
+          "description": "Human-readable log of the latest status transition",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last status/record update server timestamp"
+        }
+      },
+      "required": [
+        "customerId",
+        "customerName",
+        "type",
+        "fuelType",
+        "liters",
+        "ratePerLiter",
+        "amount",
+        "vehicleNumber",
+        "voucherNo",
+        "dueDate",
+        "status",
+        "notes",
+        "authorizedEmails",
+        "createdByUid",
+        "createdByEmail",
+        "createdByName",
+        "updatedByUid",
+        "updatedByEmail",
+        "updatedByName",
+        "authMethod",
+        "statusHistorySummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable accountability log recording every change to credit balances, transaction statuses, due dates, or vault seats with timestamp and operator identity.",
+      "type": "object",
+      "properties": {
+        "actionType": {
+          "type": "string",
+          "enum": [
+            "CREATE_CUSTOMER",
+            "ISSUE_CREDIT",
+            "RECORD_PAYMENT",
+            "UPDATE_STATUS",
+            "UPDATE_DUE_DATE",
+            "UPDATE_VAULT_ACCESS",
+            "SEED_PORTFOLIO",
+            "DELETE_TRANSACTION",
+            "DELETE_CUSTOMER"
+          ],
+          "description": "Category of the ledger mutation"
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Related customer ID if applicable",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Related customer name if applicable",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "Related transaction ID if applicable",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed summary of what changed, previous vs new status/balance",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "amountDelta": {
+          "type": "number",
+          "description": "Change in total outstanding credit balance caused by this action"
+        },
+        "newCustomerBalance": {
+          "type": "number",
+          "description": "Resulting customer outstanding balance after this action"
+        },
+        "authorizedEmails": {
+          "type": "array",
+          "description": "Bounded list of up to 3 authorized operator emails",
+          "maxLength": 3
+        },
+        "performedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the operator who executed the change",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "performedByEmail": {
+          "type": "string",
+          "description": "Verified email of the operator who executed the change",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "performedByName": {
+          "type": "string",
+          "description": "Display name of the operator who executed the change",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "performedByRole": {
+          "type": "string",
+          "enum": ["OWNER", "OPERATOR_SEAT_2", "OPERATOR_SEAT_3"],
+          "description": "Assigned seat role of the operator"
+        },
+        "authMethod": {
+          "type": "string",
+          "enum": ["OWNER_PIN", "OWNER_FINGERPRINT"],
+          "description": "Owner verification method used to authorize the mutation"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the action was logged"
+        }
+      },
+      "required": [
+        "actionType",
+        "customerId",
+        "customerName",
+        "transactionId",
+        "description",
+        "amountDelta",
+        "newCustomerBalance",
+        "authorizedEmails",
+        "performedByUid",
+        "performedByEmail",
+        "performedByName",
+        "performedByRole",
+        "authMethod",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/vault_config/{configId}": {
+      "schema": { "$ref": "#/entities/VaultConfig" },
+      "description": "Singleton vault configuration document (/vault_config/main) storing the 3 authorized operator emails and owner PIN/biometric metadata."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Fuel pump credit customers and their real-time pending balances."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/CreditTransaction" },
+      "description": "Individual sell-on-credit fuel entries and credit payment settlements."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable accountability trail of every credit mutation and status update."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "PetroVault Credit Ledger",
+  "description": "Three-operator fuel station sell-on-credit digital ledger with real-time cloud syncing, customer credit dashboards, accountability audit logs, and owner biometric/PIN transaction authorization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,539 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string &&
+        request.auth.token.email.size() >= 3 &&
+        request.auth.token.email.size() <= 120;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerified() && request.auth.token.email == 'khalidhasanpranta05@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        isBootstrappedOwner() ||
+        (
+          exists(/databases/$(database)/documents/vault_config/main) &&
+          get(/databases/$(database)/documents/vault_config/main).data.ownerUid == request.auth.uid
+        )
+      );
+    }
+
+    function isValidAuthorizedEmails(emails) {
+      return emails is list &&
+        emails.size() >= 1 &&
+        emails.size() <= 3 &&
+        emails[0] is string &&
+        emails[0].size() >= 3 &&
+        emails[0].size() <= 120;
+    }
+
+    function isAuthorizedSeatInDoc(data) {
+      return isVerified() && (
+        isBootstrappedOwner() ||
+        request.auth.token.email in data.authorizedEmails
+      );
+    }
+
+    function isAuthorizedVaultMember() {
+      return isVerified() && (
+        isBootstrappedOwner() ||
+        (
+          exists(/databases/$(database)/documents/vault_config/main) &&
+          request.auth.token.email in get(/databases/$(database)/documents/vault_config/main).data.authorizedEmails
+        )
+      );
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+
+    function isValidVaultConfig(data) {
+      return data.keys().hasAll([
+          'stationName',
+          'ownerUid',
+          'ownerEmail',
+          'seat2Email',
+          'seat3Email',
+          'seat2Name',
+          'seat3Name',
+          'authorizedEmails',
+          'ownerPinHash',
+          'biometricCredentialId',
+          'biometricLabel',
+          'updatedByEmail',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'stationName',
+          'ownerUid',
+          'ownerEmail',
+          'seat2Email',
+          'seat3Email',
+          'seat2Name',
+          'seat3Name',
+          'authorizedEmails',
+          'ownerPinHash',
+          'biometricCredentialId',
+          'biometricLabel',
+          'op1Username',
+          'op1Password',
+          'op2Username',
+          'op2Password',
+          'op3Username',
+          'op3Password',
+          'updatedByEmail',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 100 &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 120 &&
+        data.seat2Email is string && data.seat2Email.size() <= 120 &&
+        data.seat3Email is string && data.seat3Email.size() <= 120 &&
+        data.seat2Name is string && data.seat2Name.size() <= 80 &&
+        data.seat3Name is string && data.seat3Name.size() <= 80 &&
+        isValidAuthorizedEmails(data.authorizedEmails) &&
+        data.ownerPinHash is string && data.ownerPinHash.size() >= 8 && data.ownerPinHash.size() <= 128 &&
+        data.biometricCredentialId is string && data.biometricCredentialId.size() <= 256 &&
+        data.biometricLabel is string && data.biometricLabel.size() <= 100 &&
+        (!('op1Username' in data) || (data.op1Username is string && data.op1Username.size() >= 1 && data.op1Username.size() <= 60)) &&
+        (!('op1Password' in data) || (data.op1Password is string && data.op1Password.size() >= 1 && data.op1Password.size() <= 60)) &&
+        (!('op2Username' in data) || (data.op2Username is string && data.op2Username.size() >= 1 && data.op2Username.size() <= 60)) &&
+        (!('op2Password' in data) || (data.op2Password is string && data.op2Password.size() >= 1 && data.op2Password.size() <= 60)) &&
+        (!('op3Username' in data) || (data.op3Username is string && data.op3Username.size() >= 1 && data.op3Username.size() <= 60)) &&
+        (!('op3Password' in data) || (data.op3Password is string && data.op3Password.size() >= 1 && data.op3Password.size() <= 60)) &&
+        data.updatedByEmail is string && data.updatedByEmail.size() >= 3 && data.updatedByEmail.size() <= 120 &&
+        data.updatedByEmail == request.auth.token.email &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+          'name',
+          'companyOrFleet',
+          'phone',
+          'vehicleNumbers',
+          'creditLimit',
+          'totalCreditIssued',
+          'totalPaid',
+          'outstandingBalance',
+          'nextDueDate',
+          'status',
+          'authorizedEmails',
+          'createdByUid',
+          'createdByEmail',
+          'updatedByEmail',
+          'updatedByName',
+          'lastAuthMethod',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'companyOrFleet',
+          'phone',
+          'vehicleNumbers',
+          'creditLimit',
+          'totalCreditIssued',
+          'totalPaid',
+          'outstandingBalance',
+          'nextDueDate',
+          'status',
+          'authorizedEmails',
+          'createdByUid',
+          'createdByEmail',
+          'updatedByEmail',
+          'updatedByName',
+          'lastAuthMethod',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.companyOrFleet is string && data.companyOrFleet.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40 &&
+        data.vehicleNumbers is string && data.vehicleNumbers.size() <= 200 &&
+        data.creditLimit is number && data.creditLimit >= 0 &&
+        data.totalCreditIssued is number && data.totalCreditIssued >= 0 &&
+        data.totalPaid is number && data.totalPaid >= 0 &&
+        data.outstandingBalance is number &&
+        data.nextDueDate is string && data.nextDueDate.size() <= 30 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['ACTIVE', 'OVERDUE', 'SETTLED', 'WATCHLIST'] &&
+        isValidAuthorizedEmails(data.authorizedEmails) &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 120 &&
+        data.updatedByEmail is string && data.updatedByEmail.size() >= 3 && data.updatedByEmail.size() <= 120 &&
+        data.updatedByEmail == request.auth.token.email &&
+        data.updatedByName is string && data.updatedByName.size() >= 1 && data.updatedByName.size() <= 100 &&
+        data.lastAuthMethod is string && data.lastAuthMethod.size() <= 30 &&
+        data.lastAuthMethod in ['OWNER_PIN', 'OWNER_FINGERPRINT'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+          'customerId',
+          'customerName',
+          'type',
+          'fuelType',
+          'liters',
+          'ratePerLiter',
+          'amount',
+          'vehicleNumber',
+          'voucherNo',
+          'dueDate',
+          'status',
+          'notes',
+          'authorizedEmails',
+          'createdByUid',
+          'createdByEmail',
+          'createdByName',
+          'updatedByUid',
+          'updatedByEmail',
+          'updatedByName',
+          'authMethod',
+          'statusHistorySummary',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'customerId',
+          'customerName',
+          'type',
+          'fuelType',
+          'liters',
+          'ratePerLiter',
+          'amount',
+          'vehicleNumber',
+          'voucherNo',
+          'dueDate',
+          'status',
+          'notes',
+          'authorizedEmails',
+          'createdByUid',
+          'createdByEmail',
+          'createdByName',
+          'updatedByUid',
+          'updatedByEmail',
+          'updatedByName',
+          'authMethod',
+          'statusHistorySummary',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.customerId) &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
+        data.type is string && data.type.size() <= 30 &&
+        data.type in ['CREDIT_SALE', 'PAYMENT_RECEIVED'] &&
+        data.fuelType is string && data.fuelType.size() <= 30 &&
+        data.fuelType in ['DIESEL', 'OCTANE', 'PETROL', 'LUBRICANT', 'CASH', 'PAYMENT'] &&
+        data.liters is number && data.liters >= 0 &&
+        data.ratePerLiter is number && data.ratePerLiter >= 0 &&
+        data.amount is number && data.amount > 0 &&
+        data.vehicleNumber is string && data.vehicleNumber.size() <= 60 &&
+        data.voucherNo is string && data.voucherNo.size() <= 60 &&
+        data.dueDate is string && data.dueDate.size() <= 30 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['PENDING', 'SETTLED', 'OVERDUE', 'DISPUTED'] &&
+        data.notes is string && data.notes.size() <= 300 &&
+        isValidAuthorizedEmails(data.authorizedEmails) &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 120 &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 100 &&
+        data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+        data.updatedByUid == request.auth.uid &&
+        data.updatedByEmail is string && data.updatedByEmail.size() >= 3 && data.updatedByEmail.size() <= 120 &&
+        data.updatedByEmail == request.auth.token.email &&
+        data.updatedByName is string && data.updatedByName.size() >= 1 && data.updatedByName.size() <= 100 &&
+        data.authMethod is string && data.authMethod.size() <= 30 &&
+        data.authMethod in ['OWNER_PIN', 'OWNER_FINGERPRINT'] &&
+        data.statusHistorySummary is string && data.statusHistorySummary.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'actionType',
+          'customerId',
+          'customerName',
+          'transactionId',
+          'description',
+          'amountDelta',
+          'newCustomerBalance',
+          'authorizedEmails',
+          'performedByUid',
+          'performedByEmail',
+          'performedByName',
+          'performedByRole',
+          'authMethod',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'actionType',
+          'customerId',
+          'customerName',
+          'transactionId',
+          'description',
+          'amountDelta',
+          'newCustomerBalance',
+          'authorizedEmails',
+          'performedByUid',
+          'performedByEmail',
+          'performedByName',
+          'performedByRole',
+          'authMethod',
+          'createdAt'
+        ]) &&
+        data.actionType is string && data.actionType.size() <= 40 &&
+        data.actionType in [
+          'CREATE_CUSTOMER',
+          'ISSUE_CREDIT',
+          'RECORD_PAYMENT',
+          'UPDATE_STATUS',
+          'UPDATE_DUE_DATE',
+          'UPDATE_VAULT_ACCESS',
+          'SEED_PORTFOLIO'
+        ] &&
+        data.customerId is string && data.customerId.size() <= 128 &&
+        data.customerName is string && data.customerName.size() <= 120 &&
+        data.transactionId is string && data.transactionId.size() <= 128 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 400 &&
+        data.amountDelta is number &&
+        data.newCustomerBalance is number &&
+        isValidAuthorizedEmails(data.authorizedEmails) &&
+        data.performedByUid is string && data.performedByUid.size() >= 1 && data.performedByUid.size() <= 128 &&
+        data.performedByUid == request.auth.uid &&
+        data.performedByEmail is string && data.performedByEmail.size() >= 3 && data.performedByEmail.size() <= 120 &&
+        data.performedByEmail == request.auth.token.email &&
+        data.performedByName is string && data.performedByName.size() >= 1 && data.performedByName.size() <= 100 &&
+        data.performedByRole is string && data.performedByRole.size() <= 30 &&
+        data.performedByRole in ['OWNER', 'OPERATOR_SEAT_2', 'OPERATOR_SEAT_3'] &&
+        data.authMethod is string && data.authMethod.size() <= 30 &&
+        data.authMethod in ['OWNER_PIN', 'OWNER_FINGERPRINT'] &&
+        data.createdAt is timestamp;
+    }
+
+    // 4. Collection Match Blocks
+
+    // Vault Configuration (/vault_config/main)
+    match /vault_config/{configId} {
+      allow get: if isVerified() && isValidId(configId) && isAuthorizedSeatInDoc(existing());
+      allow list: if isVerified() && isAuthorizedSeatInDoc(existing());
+
+      allow create: if isVerified() &&
+        configId == 'main' &&
+        isValidVaultConfig(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().ownerEmail == request.auth.token.email &&
+        request.auth.token.email in incoming().authorizedEmails &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !exists(/databases/$(database)/documents/vault_config/main);
+
+      allow update: if isVerified() &&
+        configId == 'main' &&
+        isValidVaultConfig(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().ownerEmail == existing().ownerEmail &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isAuthorizedSeatInDoc(existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'stationName',
+              'seat2Email',
+              'seat3Email',
+              'seat2Name',
+              'seat3Name',
+              'authorizedEmails',
+              'ownerPinHash',
+              'biometricCredentialId',
+              'biometricLabel',
+              'op1Username',
+              'op1Password',
+              'op2Username',
+              'op2Password',
+              'op3Username',
+              'op3Password',
+              'updatedByEmail',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // Customers (/customers/{customerId})
+    match /customers/{customerId} {
+      allow get: if isVerified() && isValidId(customerId) && isAuthorizedSeatInDoc(existing());
+      allow list: if isVerified() && isAuthorizedSeatInDoc(existing());
+
+      allow create: if isVerified() &&
+        isValidId(customerId) &&
+        isValidCustomer(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdByEmail == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAuthorizedSeatInDoc(incoming()) &&
+        isAuthorizedVaultMember();
+
+      allow update: if isVerified() &&
+        isValidId(customerId) &&
+        isValidCustomer(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdByEmail == existing().createdByEmail &&
+        incoming().updatedAt == request.time &&
+        isAuthorizedSeatInDoc(existing()) &&
+        isAuthorizedVaultMember() &&
+        (
+          isAdmin() ||
+          // Action 1: Update Customer Balance, Status & Due Date on Credit/Payment Mutation
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'totalCreditIssued',
+            'totalPaid',
+            'outstandingBalance',
+            'nextDueDate',
+            'status',
+            'updatedByEmail',
+            'updatedByName',
+            'lastAuthMethod',
+            'updatedAt'
+          ]) ||
+          // Action 2: Edit Customer Profile Details or Sync Authorized Seats
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'companyOrFleet',
+            'phone',
+            'vehicleNumbers',
+            'creditLimit',
+            'nextDueDate',
+            'status',
+            'authorizedEmails',
+            'updatedByEmail',
+            'updatedByName',
+            'lastAuthMethod',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+    }
+
+    // Credit Transactions (/transactions/{transactionId})
+    match /transactions/{transactionId} {
+      allow get: if isVerified() && isValidId(transactionId) && isAuthorizedSeatInDoc(existing());
+      allow list: if isVerified() && isAuthorizedSeatInDoc(existing());
+
+      allow create: if isVerified() &&
+        isValidId(transactionId) &&
+        isValidTransaction(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdByEmail == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAuthorizedSeatInDoc(incoming()) &&
+        isAuthorizedVaultMember() &&
+        (
+          exists(/databases/$(database)/documents/customers/$(incoming().customerId)) ||
+          existsAfter(/databases/$(database)/documents/customers/$(incoming().customerId))
+        );
+
+      allow update: if isVerified() &&
+        isValidId(transactionId) &&
+        isValidTransaction(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdByEmail == existing().createdByEmail &&
+        incoming().createdByName == existing().createdByName &&
+        incoming().customerId == existing().customerId &&
+        incoming().type == existing().type &&
+        incoming().amount == existing().amount &&
+        incoming().updatedAt == request.time &&
+        isAuthorizedSeatInDoc(existing()) &&
+        isAuthorizedVaultMember() &&
+        (
+          isAdmin() ||
+          (
+            // Terminal State Lock: Non-admin operators cannot alter SETTLED transactions
+            existing().status != 'SETTLED' &&
+            (
+              // Action 1: Update Transaction Status, Due Date, or Notes with Accountability Stamp
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status',
+                'dueDate',
+                'notes',
+                'updatedByUid',
+                'updatedByEmail',
+                'updatedByName',
+                'authMethod',
+                'statusHistorySummary',
+                'updatedAt'
+              ]) ||
+              // Action 2: Sync Authorized Vault Emails
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'authorizedEmails',
+                'updatedByUid',
+                'updatedByEmail',
+                'updatedByName',
+                'authMethod',
+                'updatedAt'
+              ])
+            )
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // Immutable Accountability Audit Logs (/audit_logs/{logId})
+    match /audit_logs/{logId} {
+      allow get: if isVerified() && isValidId(logId) && isAuthorizedSeatInDoc(existing());
+      allow list: if isVerified() && isAuthorizedSeatInDoc(existing());
+
+      allow create: if isVerified() &&
+        isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAuthorizedSeatInDoc(incoming()) &&
+        isAuthorizedVaultMember();
+
+      allow update, delete: if false;
+    }
+  }
+}
