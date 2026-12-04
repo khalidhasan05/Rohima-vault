@@ -84,7 +84,13 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
       };
 
       if (!res.ok || !data.ok || !data.token || !data.operator) {
-        setOperatorError(data.error || 'Incorrect operator username or password.');
+        if (res.status === 404 || res.status >= 500) {
+          setOperatorError(
+            data.error || 'Server API endpoint is unavailable. Please redeploy with Netlify Functions enabled.'
+          );
+        } else {
+          setOperatorError(data.error || 'Incorrect operator username or password.');
+        }
         setIsVerifyingOperator(false);
         return;
       }
@@ -123,7 +129,13 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
       };
 
       if (!response.ok || !data.ok || !data.token) {
-        setAdminError(data.error || 'Incorrect admin password.');
+        if (response.status === 404 || response.status >= 500) {
+          setAdminError(
+            data.error || 'Server API endpoint is unavailable. Please redeploy with Netlify Functions enabled.'
+          );
+        } else {
+          setAdminError(data.error || 'Incorrect admin password.');
+        }
         setIsVerifyingAdmin(false);
         return;
       }

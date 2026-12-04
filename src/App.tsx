@@ -633,7 +633,7 @@ export default function App() {
   const activeSessionToken = operatorSessionToken || adminSessionToken;
 
   const fetchLatestLedgerFromServer = useCallback(
-    async (token: string) => {
+    async (token: string, showSyncToast = false) => {
       try {
         const res = await fetch('/api/ledger', {
           cache: 'no-store',
@@ -652,10 +652,10 @@ export default function App() {
           };
         };
         if (data.ok && data.ledger && Array.isArray(data.ledger.customers)) {
-          applyRemoteLedgerSnapshot(data.ledger, false, token);
+          applyRemoteLedgerSnapshot(data.ledger, showSyncToast, token);
         }
       } catch {
-        // ignore network hiccup; SSE reconnect will resync
+        // ignore network hiccup; live sync will retry automatically
       }
     },
     [applyRemoteLedgerSnapshot]
@@ -667,10 +667,51 @@ export default function App() {
     let cancelled = false;
     let eventSource: EventSource | null = null;
     let reconnectTimer: number | null = null;
+    let pollTimer: number | null = null;
     let retryDelayMs = 1000;
 
     // Immediate initial pull of authoritative server state
-    void fetchLatestLedgerFromServer(activeSessionToken);
+    void fetchLatestLedgerFromServer(activeSessionToken, false);
+
+    const refreshPublicOperators = async () => {
+      try {
+        const res = await fetch('/api/operators/public', { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          operators?: PublicOperatorSeat[];
+        };
+        if (data.ok && Array.isArray(data.operators) && data.operators.length === 3) {
+          setOperators(data.operators);
+          setActiveOperatorSession((prev) =>
+            prev ? data.operators?.find((o) => o.seatId === prev.seatId) || prev : null
+          );
+        }
+      } catch {
+        // ignore transient refresh failure
+      }
+    };
+
+    const runLivePollTick = () => {
+      if (cancelled || document.hidden) return;
+      void fetchLatestLedgerFromServer(activeSessionToken, true);
+      void refreshPublicOperators();
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (cancelled || document.hidden) return;
+      void fetchLatestLedgerFromServer(activeSessionToken, true);
+      void refreshPublicOperators();
+    };
+
+    const startPollingFallback = (intervalMs: number) => {
+      if (cancelled) return;
+      if (pollTimer !== null) window.clearInterval(pollTimer);
+      const safeInterval = Math.max(2500, Math.min(intervalMs, 15000));
+      pollTimer = window.setInterval(runLivePollTick, safeInterval);
+      window.addEventListener('focus', handleVisibilityOrFocus);
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
 
     const connectStream = async () => {
       if (cancelled) return;
@@ -683,7 +724,19 @@ export default function App() {
         if (!ticketRes.ok || cancelled) {
           throw new Error('Ticket request failed');
         }
-        const ticketData = (await ticketRes.json()) as { ok?: boolean; ticket?: string };
+        const ticketData = (await ticketRes.json()) as {
+          ok?: boolean;
+          mode?: 'sse' | 'poll';
+          pollIntervalMs?: number;
+          ticket?: string;
+        };
+
+        // Serverless deployments (e.g. Netlify Functions) use strong-consistency live polling
+        if (ticketData.ok && ticketData.mode === 'poll') {
+          startPollingFallback(ticketData.pollIntervalMs || 3000);
+          return;
+        }
+
         if (!ticketData.ok || !ticketData.ticket || cancelled) {
           throw new Error('Invalid stream ticket');
         }
@@ -751,6 +804,9 @@ export default function App() {
     return () => {
       cancelled = true;
       if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
+      if (pollTimer !== null) window.clearInterval(pollTimer);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       eventSource?.close();
     };
   }, [activeSessionToken, applyRemoteLedgerSnapshot, fetchLatestLedgerFromServer]);
