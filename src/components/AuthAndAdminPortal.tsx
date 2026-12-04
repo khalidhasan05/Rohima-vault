@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   Users,
@@ -13,11 +13,13 @@ import {
 } from 'lucide-react';
 import { PermanentOperator } from '../types';
 
+export type PublicOperatorSeat = Omit<PermanentOperator, 'password'>;
+
 interface LoginHomePortalProps {
-  operators: PermanentOperator[];
+  operators: PublicOperatorSeat[];
   totalCustomersCount: number;
-  onOperatorAuthenticated: (operator: PermanentOperator, sessionToken: string | null) => void;
-  onAdminAuthenticated: (sessionToken: string) => void;
+  onOperatorAuthenticated: (operator: PublicOperatorSeat, sessionToken: string | null) => void;
+  onAdminAuthenticated: (sessionToken: string, serverOperators?: PermanentOperator[]) => void;
 }
 
 export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
@@ -33,6 +35,7 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
   const [usernameInput, setUsernameInput] = useState(operators[0]?.username || 'Pranta');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isVerifyingOperator, setIsVerifyingOperator] = useState(false);
   const [operatorError, setOperatorError] = useState<string | null>(null);
 
   // Admin Password Login State
@@ -41,7 +44,15 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
   const [isVerifyingAdmin, setIsVerifyingAdmin] = useState(false);
   const [adminError, setAdminError] = useState<string | null>(null);
 
-  const handleSelectOperatorCard = (op: PermanentOperator) => {
+  // Sync selected seat display name if Admin updates operator usernames live
+  useEffect(() => {
+    const activeSeat = operators.find((op) => op.seatId === selectedSeatId);
+    if (activeSeat) {
+      setUsernameInput(activeSeat.username);
+    }
+  }, [operators, selectedSeatId]);
+
+  const handleSelectOperatorCard = (op: PublicOperatorSeat) => {
     setSelectedSeatId(op.seatId);
     setUsernameInput(op.username);
     setOperatorError(null);
@@ -52,42 +63,39 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
     setOperatorError(null);
 
     const trimmedUser = usernameInput.trim();
-    const matchedOp = operators.find(
-      (op) => op.username.toLowerCase() === trimmedUser.toLowerCase()
-    );
-
-    if (!matchedOp) {
-      setOperatorError(
-        `Access denied. Only the 3 permanent operators (${operators
-          .map((o) => o.username)
-          .join(', ')}) can operate this ledger.`
-      );
+    if (!trimmedUser || !passwordInput) {
+      setOperatorError('Please enter your operator username and password.');
       return;
     }
 
-    if (passwordInput !== matchedOp.password) {
-      setOperatorError(`Incorrect password for operator "${matchedOp.username}".`);
-      return;
-    }
-
-    let token: string | null = null;
+    setIsVerifyingOperator(true);
     try {
       const res = await fetch('/api/operator/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: matchedOp.username, password: passwordInput }),
+        body: JSON.stringify({ username: trimmedUser, password: passwordInput }),
       });
-      if (res.ok) {
-        const data = (await res.json()) as { ok?: boolean; token?: string };
-        if (data.ok && data.token) {
-          token = data.token;
-        }
-      }
-    } catch {
-      // Static hosting fallback: continue with local session
-    }
 
-    onOperatorAuthenticated(matchedOp, token);
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        token?: string;
+        operator?: PublicOperatorSeat;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok || !data.token || !data.operator) {
+        setOperatorError(data.error || 'Incorrect operator username or password.');
+        setIsVerifyingOperator(false);
+        return;
+      }
+
+      setPasswordInput('');
+      onOperatorAuthenticated(data.operator, data.token);
+    } catch {
+      setOperatorError('Unable to reach the live server. Please check your connection.');
+    } finally {
+      setIsVerifyingOperator(false);
+    }
   };
 
   const handleAdminSubmit = async (e: React.FormEvent) => {
@@ -110,6 +118,7 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
       const data = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         token?: string;
+        operators?: PermanentOperator[];
         error?: string;
       };
 
@@ -120,7 +129,7 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
       }
 
       setAdminPasswordInput('');
-      onAdminAuthenticated(data.token);
+      onAdminAuthenticated(data.token, data.operators);
     } catch {
       setAdminError('Unable to reach the authentication server. Please try again.');
     } finally {
@@ -131,16 +140,16 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
   return (
     <div className="max-w-xl mx-auto my-6 space-y-5">
       {/* Main Login Card with Operator vs Admin Switcher */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 space-y-6">
+      <div className="bg-white border border-sky-200/90 shadow-sm rounded-xl p-6 sm:p-8 space-y-6">
         <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-amber-400 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4" />
+          <div className="text-xs font-semibold text-amber-700 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-amber-600" />
             <span>RohimaVault</span>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             Select Access Portal: Operator or Admin
           </h1>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-slate-600 leading-relaxed">
             Only the 3 permanent operators ({operators.map((o) => o.username).join(', ')}) can
             operate the credit ledger. The Admin portal is strictly for editing operator usernames
             and passwords.
@@ -148,7 +157,7 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
         </div>
 
         {/* Two-Option Segmented Toggle: Operator vs Admin */}
-        <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-950 border border-slate-800 rounded-lg">
+        <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 border border-slate-200 rounded-lg">
           <button
             type="button"
             onClick={() => {
@@ -157,8 +166,8 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
             }}
             className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               loginMode === 'OPERATOR'
-                ? 'bg-amber-500 text-slate-950'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-amber-500 text-slate-950 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -173,8 +182,8 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
             }}
             className={`flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               loginMode === 'ADMIN'
-                ? 'bg-amber-500 text-slate-950'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-amber-500 text-slate-950 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
@@ -186,7 +195,7 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
           /* OPTION 1: OPERATOR LOGIN (Pranta, Malek, Milon) */
           <form onSubmit={handleOperatorSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-2">
+              <label className="block text-xs font-medium text-slate-700 mb-2">
                 Select Permanent Operator Seat
               </label>
               <div className="grid grid-cols-3 gap-2.5">
@@ -201,14 +210,14 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
                       onClick={() => handleSelectOperatorCard(op)}
                       className={`p-3 rounded-lg border text-left transition-colors ${
                         isSelected
-                          ? 'bg-amber-500/15 border-amber-500 text-white'
-                          : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                          ? 'bg-amber-50 border-amber-500 text-slate-950'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-100/70'
                       }`}
                     >
-                      <div className="text-[11px] font-mono text-slate-400">
+                      <div className="text-[11px] font-mono text-slate-500">
                         Seat 0{idx + 1}
                       </div>
-                      <div className="text-sm font-semibold text-white mt-0.5 truncate">
+                      <div className="text-sm font-semibold text-slate-900 mt-0.5 truncate">
                         {op.username}
                       </div>
                     </button>
@@ -218,14 +227,14 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
             </div>
 
             {operatorError && (
-              <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/70 flex items-start gap-2 text-xs text-red-200">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{operatorError}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Operator Username
               </label>
               <input
@@ -233,27 +242,27 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
                 value={usernameInput}
                 onChange={(e) => setUsernameInput(e.target.value)}
                 placeholder="Enter operator username"
-                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Operator Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="Enter operator password"
-                  className="w-full pl-9 pr-10 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500"
+                  className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -263,50 +272,53 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition-colors"
+              disabled={isVerifyingOperator}
+              className="w-full py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 text-xs font-semibold transition-colors"
             >
-              Sign In as Operator ({usernameInput || 'Select Operator'})
+              {isVerifyingOperator
+                ? 'Signing In...'
+                : `Sign In as Operator (${usernameInput || 'Select Operator'})`}
             </button>
           </form>
         ) : (
           /* OPTION 2: ADMIN LOGIN (Password Protected) */
           <form onSubmit={handleAdminSubmit} className="space-y-4">
-            <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1">
-              <div className="font-semibold text-white flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
+              <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
                 <span>Admin Panel Access</span>
               </div>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-slate-600 leading-relaxed">
                 Enter the Admin password to manage usernames and passwords for the 3 permanent
                 operators.
               </p>
             </div>
 
             {adminError && (
-              <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/70 flex items-start gap-2 text-xs text-red-200">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{adminError}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Admin Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type={showAdminPassword ? 'text' : 'password'}
                   value={adminPasswordInput}
                   onChange={(e) => setAdminPasswordInput(e.target.value)}
                   placeholder="Enter admin password"
                   autoFocus
-                  className="w-full pl-9 pr-10 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500"
+                  className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowAdminPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800"
                   aria-label="Toggle admin password visibility"
                 >
                   {showAdminPassword ? (
@@ -329,13 +341,13 @@ export const LoginHomePortal: React.FC<LoginHomePortalProps> = ({
         )}
       </div>
 
-      {/* Website Self-Contained Storage Status Bar */}
-      <div className="bg-slate-900/70 border border-slate-800/80 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3 text-xs text-slate-400">
+      {/* Live Sync Storage Bar */}
+      <div className="bg-white/95 border border-sky-200/90 shadow-xs rounded-xl px-5 py-3.5 flex items-center justify-between gap-3 text-xs text-slate-700">
         <span className="flex items-center gap-2">
-          <Database className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <Database className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
           <span>
-            Website Database Active · All credit data ({totalCustomersCount} customer accounts)
-            stored directly on the website
+            Live Multi-Device Sync Active · {totalCustomersCount} customer credit accounts synced
+            in real time
           </span>
         </span>
       </div>
@@ -361,6 +373,10 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDrafts(operators.map((op) => ({ ...op })));
+  }, [operators]);
 
   const handleFieldChange = (
     seatId: 'SEAT_1' | 'SEAT_2' | 'SEAT_3',
@@ -405,7 +421,7 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
       }));
       await onSaveOperators(cleaned);
       setSavedBanner(
-        `Operator usernames and passwords updated (${cleaned
+        `Operator usernames and passwords updated live everywhere (${cleaned
           .map((c) => c.username)
           .join(', ')}).`
       );
@@ -420,26 +436,25 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
 
   return (
     <div className="max-w-3xl mx-auto my-6 space-y-6">
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+      <div className="bg-white border border-sky-200/90 shadow-sm rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
           <div>
-            <div className="text-xs font-semibold text-emerald-400 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4" />
+            <div className="text-xs font-semibold text-emerald-700 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>Admin Session Verified</span>
             </div>
-            <h1 className="text-2xl font-bold text-white mt-1">
+            <h1 className="text-2xl font-bold text-slate-900 mt-1">
               Permanent Operator Credentials Management
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              Admin access is strictly scoped to editing the usernames and passwords of the 3
-              permanent operators (Pranta, Malek, and Milon).
+            <p className="text-xs text-slate-600 mt-1">
+              Changes made here apply live across all devices for the 3 permanent operators.
             </p>
           </div>
 
           <button
             type="button"
             onClick={onLogoutAdmin}
-            className="py-2 px-4 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+            className="py-2 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Exit Admin to Login</span>
@@ -447,15 +462,15 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="p-3.5 rounded-lg bg-red-950/60 border border-red-800/70 flex items-center gap-2.5 text-xs text-red-200">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2.5 text-xs text-red-700">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {savedBanner && (
-          <div className="p-3.5 rounded-lg bg-emerald-950/60 border border-emerald-800/70 flex items-center gap-2.5 text-xs text-emerald-200">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center gap-2.5 text-xs text-emerald-800">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{savedBanner}</span>
           </div>
         )}
@@ -466,10 +481,10 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
             return (
               <div
                 key={op.seatId}
-                className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3"
+                className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <div className="text-xs font-semibold text-amber-400">
+                  <div className="text-xs font-semibold text-amber-700">
                     0{idx + 1}. Permanent Operator Seat 0{idx + 1} ({op.defaultLabel})
                   </div>
                   <span className="text-xs font-mono text-slate-500">
@@ -479,7 +494,7 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1">
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
                       Operator Username
                     </label>
                     <input
@@ -489,16 +504,16 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
                         handleFieldChange(op.seatId, 'username', e.target.value)
                       }
                       maxLength={60}
-                      className="w-full px-3.5 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-amber-500"
+                      className="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-amber-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-slate-300 mb-1">
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
                       Operator Password
                     </label>
                     <div className="relative">
-                      <KeyRound className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type={isVisible ? 'text' : 'password'}
                         value={op.password}
@@ -506,7 +521,7 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
                           handleFieldChange(op.seatId, 'password', e.target.value)
                         }
                         maxLength={60}
-                        className="w-full pl-9 pr-10 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500"
+                        className="w-full pl-9 pr-10 py-2 bg-white border border-slate-300 rounded-lg text-sm font-mono text-slate-900 focus:outline-none focus:border-amber-500"
                       />
                       <button
                         type="button"
@@ -516,7 +531,7 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
                             [op.seatId]: !prev[op.seatId],
                           }))
                         }
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800"
                         aria-label="Show or hide operator password"
                       >
                         {isVisible ? (
@@ -532,11 +547,11 @@ export const AdminOperatorPanel: React.FC<AdminOperatorPanelProps> = ({
             );
           })}
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <button
               type="button"
               onClick={onLogoutAdmin}
-              className="py-2.5 px-4 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs font-medium text-slate-300"
+              className="py-2.5 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
             >
               Back to Operator / Admin Login
             </button>

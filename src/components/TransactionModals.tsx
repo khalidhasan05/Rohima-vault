@@ -95,22 +95,22 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-xl p-6 text-slate-100 my-8">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="w-full max-w-lg bg-white border border-slate-200 shadow-2xl rounded-xl p-6 text-slate-900 my-8">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <UserPlus className="w-5 h-5 text-amber-400" />
+            <UserPlus className="w-5 h-5 text-amber-600" />
             <div>
-              <h2 className="text-lg font-semibold text-white">Add a New Customer</h2>
-              <p className="text-xs text-slate-400">
-                Saves immediately and updates total station credit balance &amp; Google Sheets.
+              <h2 className="text-lg font-semibold text-slate-900">Add a New Customer</h2>
+              <p className="text-xs text-slate-500">
+                Saves immediately and updates total station credit balance live everywhere.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+            className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100"
           >
             <X className="w-4 h-4" />
           </button>
@@ -118,15 +118,15 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           {error && (
-            <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/70 flex items-center gap-2 text-xs text-red-200">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-xs text-red-700">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Customer Name *
               </label>
               <input
@@ -136,12 +136,12 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({
                 placeholder="e.g., মারুফ / Maruf"
                 autoFocus
                 maxLength={120}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Phone Number <span className="text-slate-500 font-normal">(Optional)</span>
               </label>
               <input
@@ -150,17 +150,17 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="01700-000000 (Optional)"
                 maxLength={40}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>
 
           {/* Vehicle / Type Selector: Bike, Car, Heavy Vehicle, or Cash */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Vehicle / Credit Type *
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-950 border border-slate-800 rounded-lg">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 border border-slate-200 rounded-lg">
               {(['Bike', 'Car', 'Heavy Vehicle', 'Cash'] as const).map((cat) => (
                 <button
                   key={cat}
@@ -168,8 +168,8 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({
                   onClick={() => setVehicleCategory(cat)}
                   className={`py-2 px-2.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     vehicleCategory === cat
-                      ? 'bg-amber-500 text-slate-950 font-semibold'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-amber-500 text-slate-950 font-semibold shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {cat}
@@ -180,7 +180,7 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Vehicle Number <span className="text-slate-500 font-normal">(Optional)</span>
               </label>
               <input
@@ -193,26 +193,26 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({
                     : `Optional ${vehicleCategory.toLowerCase()} number`
                 }
                 maxLength={150}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Date <span className="text-slate-500 font-normal">(Auto-filled)</span>
               </label>
               <input
                 type="text"
                 value={autoDate}
                 readOnly
-                className="w-full px-3 py-2 bg-slate-950/60 border border-slate-800/80 rounded-lg text-xs font-mono text-slate-300 cursor-not-allowed"
+                className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-xs font-mono text-slate-600 cursor-not-allowed"
               />
             </div>
           </div>
 
           {/* Amount Taken Input */}
-          <div className="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
-            <label className="block text-xs font-semibold text-amber-400">
+          <div className="p-4 rounded-lg bg-amber-50/70 border border-amber-200 space-y-2">
+            <label className="block text-xs font-semibold text-amber-800">
               How Much Amount Taken (Sell on Credit) *
             </label>
             <input
@@ -221,23 +221,23 @@ export const NewCustomerModal: React.FC<NewCustomerModalProps> = ({
               value={amountTaken}
               onChange={(e) => setAmountTaken(e.target.value)}
               placeholder="Enter credit amount taken (e.g., 600)"
-              className="w-full px-3.5 py-2.5 bg-slate-900 border border-amber-500/50 rounded-lg text-sm font-mono font-semibold text-white focus:outline-none focus:border-amber-400"
+              className="w-full px-3.5 py-2.5 bg-white border border-amber-400 rounded-lg text-sm font-mono font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500"
             />
             {Number(amountTaken) > 0 && (
-              <div className="text-xs text-slate-400 font-mono tabular-nums pt-0.5">
+              <div className="text-xs text-slate-600 font-mono tabular-nums pt-0.5">
                 Recorded Credit Due:{' '}
-                <span className="text-amber-400 font-semibold">
+                <span className="text-amber-700 font-semibold">
                   {formatSouthAsianCurrency(Number(amountTaken))}
                 </span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="py-2 px-4 rounded-lg border border-slate-700 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              className="py-2 px-4 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </button>
@@ -398,22 +398,22 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-xl p-6 text-slate-100 my-8">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="w-full max-w-lg bg-white border border-slate-200 shadow-2xl rounded-xl p-6 text-slate-900 my-8">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <Fuel className="w-5 h-5 text-amber-400" />
+            <Fuel className="w-5 h-5 text-amber-600" />
             <div>
-              <h2 className="text-lg font-semibold text-white">Issue Credit</h2>
-              <p className="text-xs text-slate-400">
-                Immediately updates customer due, total station balance, and Google Sheets.
+              <h2 className="text-lg font-semibold text-slate-900">Issue Credit</h2>
+              <p className="text-xs text-slate-500">
+                Immediately updates customer due and total station balance live everywhere.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+            className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100"
           >
             <X className="w-4 h-4" />
           </button>
@@ -421,24 +421,24 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           {error && (
-            <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/70 flex items-center gap-2 text-xs text-red-200">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-xs text-red-700">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div className="space-y-2">
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-slate-700">
               Select Customer Account *
             </label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={customerSearch}
                 onChange={(e) => setCustomerSearch(e.target.value)}
                 placeholder="Type to search customer name (e.g., মারুফ, প্রান্ত, ৪৪৬৮)..."
-                className="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
             <select
@@ -451,7 +451,7 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
                   if (c.nextDueDate) setDueDate(c.nextDueDate);
                 }
               }}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-amber-500"
             >
               {matchingCustomers.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -463,10 +463,10 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
 
           {/* Fuel / Cash Credit Type Selector */}
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1">
               Credit Product / Type
             </label>
-            <div className="grid grid-cols-5 gap-1.5 p-1 bg-slate-950 border border-slate-800 rounded-lg">
+            <div className="grid grid-cols-5 gap-1.5 p-1 bg-slate-100 border border-slate-200 rounded-lg">
               {(['DIESEL', 'OCTANE', 'PETROL', 'LUBRICANT', 'CASH'] as const).map((ft) => (
                 <button
                   key={ft}
@@ -474,8 +474,8 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
                   onClick={() => handleFuelChange(ft)}
                   className={`py-1.5 px-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     fuelType === ft
-                      ? 'bg-amber-500 text-slate-950 font-semibold'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-amber-500 text-slate-950 font-semibold shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {ft}
@@ -486,7 +486,7 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
 
           {fuelType === 'CASH' ? (
             <div>
-              <label className="block text-xs font-medium text-amber-400 mb-1">
+              <label className="block text-xs font-medium text-amber-800 mb-1">
                 Total Cash Credit Amount (৳) *
               </label>
               <input
@@ -496,13 +496,13 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="Enter cash credit amount (e.g., 600)"
                 autoFocus
-                className="w-full px-3 py-2.5 bg-slate-950 border border-amber-500/60 rounded-lg text-sm font-mono font-semibold text-amber-300 focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2.5 bg-amber-50/50 border border-amber-400 rounded-lg text-sm font-mono font-semibold text-amber-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-1">
-                <label className="block text-xs font-medium text-amber-400 mb-1">
+                <label className="block text-xs font-medium text-amber-800 mb-1">
                   Credit Amount (৳) *
                 </label>
                 <input
@@ -512,12 +512,12 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="e.g., 600"
                   autoFocus
-                  className="w-full px-3 py-2 bg-slate-950 border border-amber-500/60 rounded-lg text-sm font-mono font-semibold text-amber-300 focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 bg-amber-50/50 border border-amber-400 rounded-lg text-sm font-mono font-semibold text-amber-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Liters (Optional)
                 </label>
                 <input
@@ -527,12 +527,12 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
                   value={liters}
                   onChange={(e) => handleLitersChange(e.target.value)}
                   placeholder="Optional"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Rate / Liter
                 </label>
                 <input
@@ -541,7 +541,7 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
                   min={0}
                   value={ratePerLiter}
                   onChange={(e) => handleRateChange(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
@@ -549,7 +549,7 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Vehicle Reg #
               </label>
               <input
@@ -558,12 +558,12 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
                 onChange={(e) => setVehicleNumber(e.target.value)}
                 placeholder="Optional"
                 maxLength={60}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Credit Slip / Memo #
               </label>
               <input
@@ -571,25 +571,25 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
                 value={voucherNo}
                 onChange={(e) => setVoucherNo(e.target.value)}
                 maxLength={60}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Date
               </label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-slate-700 mb-1">
               Operator Remarks (Optional)
             </label>
             <input
@@ -598,27 +598,27 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional note"
               maxLength={250}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-amber-500"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
           {/* Live Automatic Balance Impact Preview */}
           {activeCustomer && (
-            <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-xs space-y-1.5">
-              <div className="flex items-center justify-between text-slate-400">
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+              <div className="flex items-center justify-between text-slate-600">
                 <span>{activeCustomer.name} New Pending Due:</span>
-                <span className="font-mono font-semibold text-white tabular-nums">
+                <span className="font-mono font-semibold text-slate-900 tabular-nums">
                   {formatSouthAsianCurrency(activeCustomer.outstandingBalance)} →{' '}
-                  <span className="text-amber-400">
+                  <span className="text-amber-700">
                     {formatSouthAsianCurrency(activeCustomer.outstandingBalance + parsedAmount)}
                   </span>
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-400">
+              <div className="flex items-center justify-between text-slate-600">
                 <span>Station Total Outstanding Credit Balance:</span>
-                <span className="font-mono font-semibold text-white tabular-nums">
+                <span className="font-mono font-semibold text-slate-900 tabular-nums">
                   {formatSouthAsianCurrency(totalStationOutstanding)} →{' '}
-                  <span className="text-amber-400">
+                  <span className="text-amber-700">
                     {formatSouthAsianCurrency(totalStationOutstanding + parsedAmount)}
                   </span>
                 </span>
@@ -626,11 +626,11 @@ export const IssueCreditModal: React.FC<IssueCreditModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="py-2 px-4 rounded-lg border border-slate-700 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              className="py-2 px-4 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </button>
@@ -740,14 +740,14 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-xl p-6 text-slate-100 my-8">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="w-full max-w-lg bg-white border border-slate-200 shadow-2xl rounded-xl p-6 text-slate-900 my-8">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <Banknote className="w-5 h-5 text-emerald-400" />
+            <Banknote className="w-5 h-5 text-emerald-600" />
             <div>
-              <h2 className="text-lg font-semibold text-white">Receive Credit Payment</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-lg font-semibold text-slate-900">Receive Credit Payment</h2>
+              <p className="text-xs text-slate-500">
                 Immediately deducts from customer&apos;s due &amp; updates total station balance.
               </p>
             </div>
@@ -755,7 +755,7 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+            className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100"
           >
             <X className="w-4 h-4" />
           </button>
@@ -763,24 +763,24 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           {error && (
-            <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/70 flex items-center gap-2 text-xs text-red-200">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-xs text-red-700">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <div className="space-y-2">
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-slate-700">
               Customer Account *
             </label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={customerSearch}
                 onChange={(e) => setCustomerSearch(e.target.value)}
                 placeholder="Type to search customer name..."
-                className="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-emerald-500"
               />
             </div>
             <select
@@ -793,7 +793,7 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
                   setNextDueDate(c.nextDueDate);
                 }
               }}
-              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500"
             >
               {matchingCustomers.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -805,13 +805,13 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
 
           {activeCustomer && activeCustomer.outstandingBalance > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400">Quick Fill:</span>
+              <span className="text-xs text-slate-500">Quick Fill:</span>
               <button
                 type="button"
                 onClick={() =>
                   setAmount(String(Math.round(activeCustomer.outstandingBalance * 0.25)))
                 }
-                className="px-2.5 py-1 rounded border border-slate-700 hover:bg-slate-800 text-xs font-mono text-slate-300"
+                className="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-xs font-mono text-slate-700"
               >
                 25%
               </button>
@@ -820,14 +820,14 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
                 onClick={() =>
                   setAmount(String(Math.round(activeCustomer.outstandingBalance * 0.5)))
                 }
-                className="px-2.5 py-1 rounded border border-slate-700 hover:bg-slate-800 text-xs font-mono text-slate-300"
+                className="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-xs font-mono text-slate-700"
               >
                 50%
               </button>
               <button
                 type="button"
                 onClick={() => setAmount(String(activeCustomer.outstandingBalance))}
-                className="px-2.5 py-1 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-mono text-emerald-300"
+                className="px-2.5 py-1 rounded border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-mono text-emerald-800"
               >
                 Full Due ({formatSouthAsianCurrency(activeCustomer.outstandingBalance)})
               </button>
@@ -836,7 +836,7 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-emerald-400 mb-1">
+              <label className="block text-xs font-medium text-emerald-800 mb-1">
                 Payment Received Amount (৳) *
               </label>
               <input
@@ -845,12 +845,12 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 autoFocus
-                className="w-full px-3 py-2 bg-slate-950 border border-emerald-500/60 rounded-lg text-xs font-mono font-semibold text-emerald-300 focus:outline-none focus:border-emerald-400"
+                className="w-full px-3 py-2 bg-emerald-50/50 border border-emerald-400 rounded-lg text-xs font-mono font-semibold text-emerald-900 focus:bg-white focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Receipt / Cheque / Memo #
               </label>
               <input
@@ -858,26 +858,26 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
                 value={voucherNo}
                 onChange={(e) => setVoucherNo(e.target.value)}
                 maxLength={60}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Next Due Date (If Partial Balance Remains)
               </label>
               <input
                 type="date"
                 value={nextDueDate}
                 onChange={(e) => setNextDueDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-slate-700 mb-1">
                 Payment Method / Remarks
               </label>
               <input
@@ -885,30 +885,30 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 maxLength={250}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500"
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-emerald-500"
               />
             </div>
           </div>
 
           {/* Live Automatic Balance Impact Preview */}
           {activeCustomer && (
-            <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 text-xs space-y-1.5">
-              <div className="flex items-center justify-between text-slate-400">
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+              <div className="flex items-center justify-between text-slate-600">
                 <span>{activeCustomer.name} Remaining Due:</span>
-                <span className="font-mono font-semibold text-white tabular-nums">
+                <span className="font-mono font-semibold text-slate-900 tabular-nums">
                   {formatSouthAsianCurrency(activeCustomer.outstandingBalance)} →{' '}
-                  <span className="text-emerald-400">
+                  <span className="text-emerald-700">
                     {formatSouthAsianCurrency(
                       Math.max(0, activeCustomer.outstandingBalance - parsedAmount)
                     )}
                   </span>
                 </span>
               </div>
-              <div className="flex items-center justify-between text-slate-400">
+              <div className="flex items-center justify-between text-slate-600">
                 <span>Station Total Outstanding Credit Balance:</span>
-                <span className="font-mono font-semibold text-white tabular-nums">
+                <span className="font-mono font-semibold text-slate-900 tabular-nums">
                   {formatSouthAsianCurrency(totalStationOutstanding)} →{' '}
-                  <span className="text-emerald-400">
+                  <span className="text-emerald-700">
                     {formatSouthAsianCurrency(
                       Math.max(0, totalStationOutstanding - parsedAmount)
                     )}
@@ -918,17 +918,17 @@ export const ReceivePaymentModal: React.FC<ReceivePaymentModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="py-2 px-4 rounded-lg border border-slate-700 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              className="py-2 px-4 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               Record Payment Now
             </button>
@@ -1005,73 +1005,73 @@ export const PinDeleteModal: React.FC<PinDeleteModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md bg-slate-900 border border-red-800/70 rounded-xl p-6 text-slate-100 space-y-4">
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+      <div className="w-full max-w-md bg-white border border-red-200 shadow-2xl rounded-xl p-6 text-slate-900 space-y-4">
+        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-red-950/80 border border-red-800/70 text-red-400">
+            <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-red-600">
               <Trash2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">{request.title}</h3>
-              <p className="text-xs text-slate-400">Enter PIN to delete wrong entry</p>
+              <h3 className="text-base font-bold text-slate-900">{request.title}</h3>
+              <p className="text-xs text-slate-500">Enter PIN to delete wrong entry</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+            className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
-          <p className="text-slate-200 leading-relaxed">{request.summary}</p>
+        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+          <p className="text-slate-700 leading-relaxed">{request.summary}</p>
           {request.amountImpactLabel && (
-            <div className="font-mono font-semibold text-amber-400 pt-1">
+            <div className="font-mono font-semibold text-amber-700 pt-1">
               {request.amountImpactLabel}
             </div>
           )}
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/70 flex items-center gap-2 text-xs text-red-200">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-xs text-red-700">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         <form onSubmit={handleConfirm} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Enter Delete PIN *
             </label>
             <div className="relative">
-              <KeyRound className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
                 placeholder="Enter PIN"
                 autoFocus
-                className="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-red-500"
+                className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-red-500"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
             <button
               type="button"
               onClick={onCancel}
-              className="py-2 px-4 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs font-medium text-slate-300"
+              className="py-2 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isDeleting}
-              className="py-2 px-4 rounded-lg bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="py-2 px-4 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>{isDeleting ? 'Deleting...' : 'Confirm PIN & Delete Entry'}</span>
@@ -1152,16 +1152,16 @@ export const PinEditCustomerNameModal: React.FC<PinEditCustomerNameModalProps> =
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md bg-slate-900 border border-amber-500/50 rounded-xl p-6 text-slate-100 space-y-4">
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+      <div className="w-full max-w-md bg-white border border-amber-300 shadow-2xl rounded-xl p-6 text-slate-900 space-y-4">
+        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-400">
+            <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-700">
               <Edit3 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">Edit Customer Name</h3>
-              <p className="text-xs text-slate-400">
+              <h3 className="text-base font-bold text-slate-900">Edit Customer Name</h3>
+              <p className="text-xs text-slate-500">
                 Enter new name and PIN to update across all records
               </p>
             </div>
@@ -1169,29 +1169,29 @@ export const PinEditCustomerNameModal: React.FC<PinEditCustomerNameModalProps> =
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+            className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300">
-          Current Name: <strong className="text-white">{customer.name}</strong> · Pending Due:{' '}
-          <span className="font-mono text-amber-400 font-semibold">
+        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+          Current Name: <strong className="text-slate-900">{customer.name}</strong> · Pending Due:{' '}
+          <span className="font-mono text-amber-700 font-semibold">
             {formatSouthAsianCurrency(customer.outstandingBalance)}
           </span>
         </div>
 
         {errorMsg && (
-          <div className="p-3 rounded-lg bg-red-950/60 border border-red-800/70 flex items-center gap-2 text-xs text-red-200">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-xs text-red-700">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         <form onSubmit={handleConfirm} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Customer Name *
             </label>
             <input
@@ -1201,31 +1201,31 @@ export const PinEditCustomerNameModal: React.FC<PinEditCustomerNameModalProps> =
               maxLength={120}
               placeholder="Enter updated customer name"
               autoFocus
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:border-amber-500"
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
               Enter PIN to Confirm Edit *
             </label>
             <div className="relative">
-              <KeyRound className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
                 placeholder="Enter PIN"
-                className="w-full pl-9 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-sm font-mono text-white focus:outline-none focus:border-amber-500"
+                className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-amber-500"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
             <button
               type="button"
               onClick={onCancel}
-              className="py-2 px-4 rounded-lg border border-slate-700 hover:bg-slate-800 text-xs font-medium text-slate-300"
+              className="py-2 px-4 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700"
             >
               Cancel
             </button>

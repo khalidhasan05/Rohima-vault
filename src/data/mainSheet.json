@@ -1,7 +1,2447 @@
 {
-  "synced": false,
-  "updatedAt": null,
-  "customers": [],
-  "transactions": [],
-  "auditLogs": []
+  "synced": true,
+  "version": 1,
+  "updatedAt": "2026-11-26T17:27:24.870Z",
+  "updatedBy": "Pranta",
+  "customers": [
+    {
+      "id": "cust_sheet_01",
+      "name": "ইমরান",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 800,
+      "totalPaid": 0,
+      "outstandingBalance": 800,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_02",
+      "name": "স্বপন",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 1000,
+      "totalPaid": 0,
+      "outstandingBalance": 1000,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_03",
+      "name": "কবির ভাই",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 5782,
+      "totalPaid": 0,
+      "outstandingBalance": 5782,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_04",
+      "name": "প্রণব বাবু",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 5030,
+      "totalPaid": 0,
+      "outstandingBalance": 5030,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_05",
+      "name": "প্রান্ত",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 16900,
+      "totalPaid": 0,
+      "outstandingBalance": 16900,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_06",
+      "name": "মিলন ভাই",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 16550,
+      "totalPaid": 0,
+      "outstandingBalance": 16550,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_07",
+      "name": "মিশকাত",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 3885,
+      "totalPaid": 0,
+      "outstandingBalance": 3885,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_08",
+      "name": "শরীফ",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 5500,
+      "totalPaid": 0,
+      "outstandingBalance": 5500,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_09",
+      "name": "টুটুল",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 3100,
+      "totalPaid": 0,
+      "outstandingBalance": 3100,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_10",
+      "name": "হাসিব",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 11910,
+      "totalPaid": 0,
+      "outstandingBalance": 11910,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_11",
+      "name": "কামরুল",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 6900,
+      "totalPaid": 0,
+      "outstandingBalance": 6900,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_12",
+      "name": "৪৪৬৮ গাড়ি",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car · ৪৪৬৮ গাড়ি",
+      "creditLimit": 0,
+      "totalCreditIssued": 1000,
+      "totalPaid": 0,
+      "outstandingBalance": 1000,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_13",
+      "name": "আমির",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 60,
+      "totalPaid": 0,
+      "outstandingBalance": 60,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_14",
+      "name": "গিয়াস",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 4000,
+      "totalPaid": 0,
+      "outstandingBalance": 4000,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_15",
+      "name": "বিল্লাল",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 2000,
+      "totalPaid": 0,
+      "outstandingBalance": 2000,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_16",
+      "name": "আরিফ",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 2100,
+      "totalPaid": 0,
+      "outstandingBalance": 2100,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_17",
+      "name": "Missing Car Number",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car · Missing Car Number",
+      "creditLimit": 0,
+      "totalCreditIssued": 4000,
+      "totalPaid": 0,
+      "outstandingBalance": 4000,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_18",
+      "name": "৯৩৭৯",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car · ৯৩৭৯",
+      "creditLimit": 0,
+      "totalCreditIssued": 1500,
+      "totalPaid": 0,
+      "outstandingBalance": 1500,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_19",
+      "name": "৫২২২ গাড়ি",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car · ৫২২২ গাড়ি",
+      "creditLimit": 0,
+      "totalCreditIssued": 6750,
+      "totalPaid": 0,
+      "outstandingBalance": 6750,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_20",
+      "name": "৯৫৭৫ গাড়ি",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car · ৯৫৭৫ গাড়ি",
+      "creditLimit": 0,
+      "totalCreditIssued": 3600,
+      "totalPaid": 0,
+      "outstandingBalance": 3600,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_21",
+      "name": "১৮৩ গাড়ি",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car · ১৮৩ গাড়ি",
+      "creditLimit": 0,
+      "totalCreditIssued": 1050,
+      "totalPaid": 0,
+      "outstandingBalance": 1050,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_22",
+      "name": "৪৪০৯ গাড়ি",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car · ৪৪০৯ গাড়ি",
+      "creditLimit": 0,
+      "totalCreditIssued": 5000,
+      "totalPaid": 0,
+      "outstandingBalance": 5000,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_23",
+      "name": "১৬৯৬ গাড়ি",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car · ১৬৯৬ গাড়ি",
+      "creditLimit": 0,
+      "totalCreditIssued": 1300,
+      "totalPaid": 0,
+      "outstandingBalance": 1300,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_24",
+      "name": "মারুফ",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 33060,
+      "totalPaid": 0,
+      "outstandingBalance": 33060,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_25",
+      "name": "বসাার",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 53865,
+      "totalPaid": 0,
+      "outstandingBalance": 53865,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_26",
+      "name": "জলিল",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 6000,
+      "totalPaid": 0,
+      "outstandingBalance": 6000,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_27",
+      "name": "আহাদ",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 4430,
+      "totalPaid": 0,
+      "outstandingBalance": 4430,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_28",
+      "name": "চৌধুরী",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 45022,
+      "totalPaid": 0,
+      "outstandingBalance": 45022,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_29",
+      "name": "আকুব্বর",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 26275,
+      "totalPaid": 0,
+      "outstandingBalance": 26275,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_30",
+      "name": "মনির",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 500,
+      "totalPaid": 0,
+      "outstandingBalance": 500,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_31",
+      "name": "আনিস",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 1800,
+      "totalPaid": 0,
+      "outstandingBalance": 1800,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_32",
+      "name": "রানা",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 9450,
+      "totalPaid": 0,
+      "outstandingBalance": 9450,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_33",
+      "name": "স্বুভাষ",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 500,
+      "totalPaid": 0,
+      "outstandingBalance": 500,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_34",
+      "name": "ফারুক",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 3300,
+      "totalPaid": 0,
+      "outstandingBalance": 3300,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_35",
+      "name": "এরসাদ",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 5100,
+      "totalPaid": 0,
+      "outstandingBalance": 5100,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "cust_sheet_36",
+      "name": "স্বপন (৳500)",
+      "companyOrFleet": "Car",
+      "phone": "Not Provided",
+      "vehicleNumbers": "Car",
+      "creditLimit": 0,
+      "totalCreditIssued": 500,
+      "totalPaid": 0,
+      "outstandingBalance": 500,
+      "nextDueDate": "2026-11-26",
+      "status": "ACTIVE",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "lastAuthMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx_cust_sheet_01",
+      "customerId": "cust_sheet_01",
+      "customerName": "ইমরান",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 800,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2001",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_02",
+      "customerId": "cust_sheet_02",
+      "customerName": "স্বপন",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 1000,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2002",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_03",
+      "customerId": "cust_sheet_03",
+      "customerName": "কবির ভাই",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 5782,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2003",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_04",
+      "customerId": "cust_sheet_04",
+      "customerName": "প্রণব বাবু",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 5030,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2004",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_05",
+      "customerId": "cust_sheet_05",
+      "customerName": "প্রান্ত",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 16900,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2005",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_06",
+      "customerId": "cust_sheet_06",
+      "customerName": "মিলন ভাই",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 16550,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2006",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_07",
+      "customerId": "cust_sheet_07",
+      "customerName": "মিশকাত",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 3885,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2007",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_08",
+      "customerId": "cust_sheet_08",
+      "customerName": "শরীফ",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 5500,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2008",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_09",
+      "customerId": "cust_sheet_09",
+      "customerName": "টুটুল",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 3100,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2009",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_10",
+      "customerId": "cust_sheet_10",
+      "customerName": "হাসিব",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 11910,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2010",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_11",
+      "customerId": "cust_sheet_11",
+      "customerName": "কামরুল",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 6900,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2011",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_12",
+      "customerId": "cust_sheet_12",
+      "customerName": "৪৪৬৮ গাড়ি",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 1000,
+      "vehicleNumber": "Car · ৪৪৬৮ গাড়ি",
+      "voucherNo": "SLIP-2012",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_13",
+      "customerId": "cust_sheet_13",
+      "customerName": "আমির",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 60,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2013",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_14",
+      "customerId": "cust_sheet_14",
+      "customerName": "গিয়াস",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 4000,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2014",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_15",
+      "customerId": "cust_sheet_15",
+      "customerName": "বিল্লাল",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 2000,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2015",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_16",
+      "customerId": "cust_sheet_16",
+      "customerName": "আরিফ",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 2100,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2016",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_17",
+      "customerId": "cust_sheet_17",
+      "customerName": "Missing Car Number",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 4000,
+      "vehicleNumber": "Car · Missing Car Number",
+      "voucherNo": "SLIP-2017",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_18",
+      "customerId": "cust_sheet_18",
+      "customerName": "৯৩৭৯",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 1500,
+      "vehicleNumber": "Car · ৯৩৭৯",
+      "voucherNo": "SLIP-2018",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_19",
+      "customerId": "cust_sheet_19",
+      "customerName": "৫২২২ গাড়ি",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 6750,
+      "vehicleNumber": "Car · ৫২২২ গাড়ি",
+      "voucherNo": "SLIP-2019",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_20",
+      "customerId": "cust_sheet_20",
+      "customerName": "৯৫৭৫ গাড়ি",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 3600,
+      "vehicleNumber": "Car · ৯৫৭৫ গাড়ি",
+      "voucherNo": "SLIP-2020",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_21",
+      "customerId": "cust_sheet_21",
+      "customerName": "১৮৩ গাড়ি",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 1050,
+      "vehicleNumber": "Car · ১৮৩ গাড়ি",
+      "voucherNo": "SLIP-2021",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_22",
+      "customerId": "cust_sheet_22",
+      "customerName": "৪৪০৯ গাড়ি",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 5000,
+      "vehicleNumber": "Car · ৪৪০৯ গাড়ি",
+      "voucherNo": "SLIP-2022",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_23",
+      "customerId": "cust_sheet_23",
+      "customerName": "১৬৯৬ গাড়ি",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 1300,
+      "vehicleNumber": "Car · ১৬৯৬ গাড়ি",
+      "voucherNo": "SLIP-2023",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_24",
+      "customerId": "cust_sheet_24",
+      "customerName": "মারুফ",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 33060,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2024",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_25",
+      "customerId": "cust_sheet_25",
+      "customerName": "বসাার",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 53865,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2025",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_26",
+      "customerId": "cust_sheet_26",
+      "customerName": "জলিল",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 6000,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2026",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_27",
+      "customerId": "cust_sheet_27",
+      "customerName": "আহাদ",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 4430,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2027",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_28",
+      "customerId": "cust_sheet_28",
+      "customerName": "চৌধুরী",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 45022,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2028",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_29",
+      "customerId": "cust_sheet_29",
+      "customerName": "আকুব্বর",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 26275,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2029",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_30",
+      "customerId": "cust_sheet_30",
+      "customerName": "মনির",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 500,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2030",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_31",
+      "customerId": "cust_sheet_31",
+      "customerName": "আনিস",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 1800,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2031",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_32",
+      "customerId": "cust_sheet_32",
+      "customerName": "রানা",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 9450,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2032",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_33",
+      "customerId": "cust_sheet_33",
+      "customerName": "স্বুভাষ",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 500,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2033",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_34",
+      "customerId": "cust_sheet_34",
+      "customerName": "ফারুক",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 3300,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2034",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_35",
+      "customerId": "cust_sheet_35",
+      "customerName": "এরসাদ",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 5100,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2035",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    },
+    {
+      "id": "tx_cust_sheet_36",
+      "customerId": "cust_sheet_36",
+      "customerName": "স্বপন (৳500)",
+      "type": "CREDIT_SALE",
+      "fuelType": "DIESEL",
+      "liters": 0,
+      "ratePerLiter": 0,
+      "amount": 500,
+      "vehicleNumber": "Car",
+      "voucherNo": "SLIP-2036",
+      "dueDate": "2026-11-26",
+      "status": "PENDING",
+      "notes": "Imported from station sell-on-credit sheet",
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "createdByUid": "sheet_import",
+      "createdByEmail": "pranta@petrovault.local",
+      "createdByName": "Pranta",
+      "updatedByUid": "sheet_import",
+      "updatedByEmail": "pranta@petrovault.local",
+      "updatedByName": "Pranta",
+      "authMethod": "OWNER_PIN",
+      "statusHistorySummary": "Entered from credit sheet by Pranta",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      },
+      "updatedAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "log_sheet_import_299519",
+      "actionType": "SEED_PORTFOLIO",
+      "customerId": "ALL_ACCOUNTS",
+      "customerName": "36 Credit Sheet Customers",
+      "transactionId": "SHEET_IMPORT_299519",
+      "description": "Entered 36 customer credit accounts from uploaded sheet totaling ৳ 2,99,519 (৳299,519) by Pranta.",
+      "amountDelta": 299519,
+      "newCustomerBalance": 299519,
+      "authorizedEmails": [
+        "owner@petrovault.local"
+      ],
+      "performedByUid": "sheet_import",
+      "performedByEmail": "pranta@petrovault.local",
+      "performedByName": "Pranta",
+      "performedByRole": "OWNER",
+      "authMethod": "OWNER_PIN",
+      "createdAt": {
+        "type": "firestore/timestamp/1.0",
+        "seconds": 1795714044,
+        "nanoseconds": 869000000
+      }
+    }
+  ]
 }

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import type { Response } from 'express';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,22 +12,45 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-// Fixed, non-user-controlled paths for server-side sheet persistence
+// Fixed, non-user-controlled paths for server-authoritative persistence
 const DATA_DIR = path.resolve(__dirname, 'src', 'data');
 const MAIN_SHEET_PATH = path.resolve(DATA_DIR, 'mainSheet.json');
+const OPERATORS_PATH = path.resolve(DATA_DIR, 'operators.json');
+const SESSION_SECRET_PATH = path.resolve(DATA_DIR, '.session_secret');
 
 // Salted scrypt digest of the configured admin password (used when ADMIN_PASSWORD env var is unset)
 const ADMIN_PASS_SALT = '653c04dfd5d9bb4c3fd136feeeb2a2a1';
 const ADMIN_PASS_HASH =
   'a1fe8d849d1cb840b6158a6ebe21fcc8dfd3a1976d96425d98a836af63a8251f10bece0cfd674546c06cfe1dbbe3164dbefa7827fc9870823c16d9371da6dbe1';
 
-// Session signing key: reads process.env.ADMIN_SESSION_SECRET with an in-memory random fallback
-const SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.length >= 16
-    ? process.env.ADMIN_SESSION_SECRET
-    : crypto.randomBytes(32).toString('hex');
+// Session signing key: prefers process.env.ADMIN_SESSION_SECRET, otherwise persists one locally
+// so server restarts never invalidate active operator sessions or cause silent save failures.
+function loadOrCreateSessionSecret(): string {
+  const envSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (envSecret && envSecret.length >= 16) {
+    return envSecret;
+  }
+  try {
+    if (fs.existsSync(SESSION_SECRET_PATH)) {
+      const existing = fs.readFileSync(SESSION_SECRET_PATH, 'utf8').trim();
+      if (existing.length >= 32) {
+        return existing;
+      }
+    }
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const generated = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(SESSION_SECRET_PATH, generated, { encoding: 'utf8', mode: 0o600 });
+    return generated;
+  } catch {
+    return crypto.randomBytes(32).toString('hex');
+  }
+}
 
-const SESSION_TTL_MS = 1000 * 60 * 60 * 8; // 8 hours
+const SESSION_SECRET = loadOrCreateSessionSecret();
+
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
 
 interface OperatorRecord {
   seatId: 'SEAT_1' | 'SEAT_2' | 'SEAT_3';
@@ -36,13 +60,118 @@ interface OperatorRecord {
   password: string;
 }
 
-let serverOperators: OperatorRecord[] = [
+interface LedgerSnapshot {
+  synced: boolean;
+  version: number;
+  updatedAt: string;
+  updatedBy: string;
+  customers: unknown[];
+  transactions: unknown[];
+  auditLogs: unknown[];
+}
+
+const DEFAULT_OPERATORS: OperatorRecord[] = [
   { seatId: 'SEAT_1', role: 'OWNER', defaultLabel: 'Pranta', username: 'Pranta', password: '1234' },
   { seatId: 'SEAT_2', role: 'OPERATOR_SEAT_2', defaultLabel: 'Malek', username: 'Malek', password: '1234' },
   { seatId: 'SEAT_3', role: 'OPERATOR_SEAT_3', defaultLabel: 'Milon', username: 'Milon', password: '1234' },
 ];
 
-// Simple in-memory rate limiter for login attempts
+function atomicWriteJson(filePath: string, data: unknown): void {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  const payload = JSON.stringify(data, null, 2);
+  const fd = fs.openSync(tmpPath, 'w', 0o644);
+  try {
+    fs.writeFileSync(fd, payload, 'utf8');
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.renameSync(tmpPath, filePath);
+}
+
+function loadOperatorsFromDisk(): OperatorRecord[] {
+  try {
+    if (fs.existsSync(OPERATORS_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(OPERATORS_PATH, 'utf8')) as OperatorRecord[];
+      if (Array.isArray(parsed) && parsed.length === 3) {
+        return parsed;
+      }
+    }
+  } catch {
+    // fallback to defaults
+  }
+  return DEFAULT_OPERATORS.map((op) => ({ ...op }));
+}
+
+function loadLedgerFromDisk(): LedgerSnapshot {
+  try {
+    if (fs.existsSync(MAIN_SHEET_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(MAIN_SHEET_PATH, 'utf8')) as Partial<LedgerSnapshot>;
+      if (parsed && Array.isArray(parsed.customers)) {
+        return {
+          synced: Boolean(parsed.synced),
+          version: typeof parsed.version === 'number' && parsed.version >= 1 ? parsed.version : 1,
+          updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
+          updatedBy: typeof parsed.updatedBy === 'string' ? parsed.updatedBy : 'System',
+          customers: parsed.customers,
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
+        };
+      }
+    }
+  } catch {
+    // fallback to empty snapshot
+  }
+  return {
+    synced: false,
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    updatedBy: 'System',
+    customers: [],
+    transactions: [],
+    auditLogs: [],
+  };
+}
+
+let serverOperators: OperatorRecord[] = loadOperatorsFromDisk();
+let authoritativeLedger: LedgerSnapshot = loadLedgerFromDisk();
+
+// Real-Time Server-Sent Events (SSE) Subscribers
+const sseClients = new Set<Response>();
+
+// Short-lived single-use SSE stream tickets (avoids putting Bearer tokens in URLs)
+const streamTickets = new Map<string, { role: 'ADMIN' | 'OPERATOR'; sub: string; exp: number }>();
+
+function broadcastSseEvent(eventName: string, payload: unknown): void {
+  const frame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+  for (const client of sseClients) {
+    try {
+      client.write(frame);
+    } catch {
+      sseClients.delete(client);
+    }
+  }
+}
+
+// Keepalive ping every 25s so proxies & mobile networks keep SSE alive
+setInterval(() => {
+  const now = Date.now();
+  for (const [ticket, info] of streamTickets.entries()) {
+    if (info.exp <= now) streamTickets.delete(ticket);
+  }
+  for (const client of sseClients) {
+    try {
+      client.write(': ping\n\n');
+    } catch {
+      sseClients.delete(client);
+    }
+  }
+}, 25000);
+
+// Rate limiter for login attempts
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 const MAX_ATTEMPTS = 10;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -124,20 +253,35 @@ function extractBearer(authHeader: string | undefined): string {
   return authHeader.slice(7).trim();
 }
 
-function readMainSheetFile(): Record<string, unknown> | null {
-  try {
-    if (!fs.existsSync(MAIN_SHEET_PATH)) return null;
-    const raw = fs.readFileSync(MAIN_SHEET_PATH, 'utf8');
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return parsed && typeof parsed === 'object' ? parsed : null;
-  } catch {
-    return null;
-  }
+function getPublicOperators() {
+  return serverOperators.map(({ seatId, role, defaultLabel, username }) => ({
+    seatId,
+    role,
+    defaultLabel,
+    username,
+  }));
 }
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '4mb' }));
+
+  // Never allow browser or proxy caching on live API endpoints
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    next();
+  });
+
+  // Public login metadata (operator seat names only — never exposes passwords)
+  app.get('/api/operators/public', (_req, res) => {
+    res.json({
+      ok: true,
+      operators: getPublicOperators(),
+      totalCustomersCount: authoritativeLedger.customers.length,
+    });
+  });
 
   // Admin Password Verification Endpoint
   app.post('/api/admin/login', (req, res) => {
@@ -169,7 +313,7 @@ async function startServer() {
 
     loginAttempts.delete(clientKey);
     const token = issueSessionToken('ADMIN', 'admin');
-    res.json({ ok: true, token });
+    res.json({ ok: true, token, operators: serverOperators });
   });
 
   // Verify Bearer Admin Session Token
@@ -182,7 +326,17 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Admin updates server-side operator credentials list
+  // Admin fetches full operator credentials list
+  app.get('/api/admin/operators', (req, res) => {
+    const token = extractBearer(req.headers.authorization);
+    if (!token || !verifySessionToken(token, ['ADMIN'])) {
+      res.status(401).json({ error: 'Admin authorization required.' });
+      return;
+    }
+    res.json({ ok: true, operators: serverOperators });
+  });
+
+  // Admin updates server-side operator credentials & broadcasts public names live
   app.post('/api/admin/operators', (req, res) => {
     const token = extractBearer(req.headers.authorization);
     if (!token || !verifySessionToken(token, ['ADMIN'])) {
@@ -220,10 +374,16 @@ async function startServer() {
     }
 
     serverOperators = cleaned;
-    res.json({ ok: true });
+    try {
+      atomicWriteJson(OPERATORS_PATH, serverOperators);
+    } catch {
+      // Keep in-memory state if disk is read-only
+    }
+    broadcastSseEvent('operators:updated', { operators: getPublicOperators() });
+    res.json({ ok: true, operators: serverOperators });
   });
 
-  // Operator Session Token Issuance (for syncing mainSheet.json safely)
+  // Operator Login (verified strictly on server against latest live operator credentials)
   app.post('/api/operator/login', (req, res) => {
     const clientKey = `op:${req.ip || 'unknown'}`;
     const now = Date.now();
@@ -247,35 +407,44 @@ async function startServer() {
         count: nextCount,
         resetAt: record && record.resetAt > now ? record.resetAt : now + WINDOW_MS,
       });
-      res.status(401).json({ error: 'Invalid operator credentials.' });
+      res.status(401).json({ error: 'Incorrect operator username or password.' });
       return;
     }
 
     loginAttempts.delete(clientKey);
     const token = issueSessionToken('OPERATOR', matched.username);
-    res.json({ ok: true, token });
+    res.json({
+      ok: true,
+      token,
+      operator: {
+        seatId: matched.seatId,
+        role: matched.role,
+        defaultLabel: matched.defaultLabel,
+        username: matched.username,
+      },
+    });
   });
 
-  // Read Main Default Sheet (authenticated operators/admin)
+  // Read Authoritative Live Ledger
   app.get('/api/ledger', (req, res) => {
     const token = extractBearer(req.headers.authorization);
     if (!token || !verifySessionToken(token, ['OPERATOR', 'ADMIN'])) {
       res.status(401).json({ error: 'Authentication required.' });
       return;
     }
-    const sheet = readMainSheetFile();
-    res.json({ ok: true, sheet });
+    res.json({ ok: true, ledger: authoritativeLedger });
   });
 
-  // Persist Current Sheet as Default Main Sheet in src/data/mainSheet.json
+  // Save & Broadcast Live Ledger Update to ALL Connected Clients Everywhere
   app.post('/api/ledger/save', (req, res) => {
     const token = extractBearer(req.headers.authorization);
-    if (!token || !verifySessionToken(token, ['OPERATOR', 'ADMIN'])) {
+    const session = token ? verifySessionToken(token, ['OPERATOR', 'ADMIN']) : null;
+    if (!session) {
       res.status(401).json({ error: 'Authentication required.' });
       return;
     }
 
-    const { customers, transactions, auditLogs } = req.body ?? {};
+    const { customers, transactions, auditLogs, clientId, clientVersion } = req.body ?? {};
     if (
       !Array.isArray(customers) ||
       !Array.isArray(transactions) ||
@@ -288,22 +457,82 @@ async function startServer() {
       return;
     }
 
+    const parsedClientVersion =
+      typeof clientVersion === 'number' && Number.isFinite(clientVersion) && clientVersion > 0
+        ? Math.floor(clientVersion)
+        : 0;
+    const nextVersion = Math.max(authoritativeLedger.version, parsedClientVersion) + 1;
+    const updatedAt = new Date().toISOString();
+    const updatedBy = session.sub || 'Operator';
+
+    authoritativeLedger = {
+      synced: true,
+      version: nextVersion,
+      updatedAt,
+      updatedBy,
+      customers,
+      transactions,
+      auditLogs,
+    };
+
     try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
-      }
-      const snapshot = {
-        synced: true,
-        updatedAt: new Date().toISOString(),
-        customers,
-        transactions,
-        auditLogs,
-      };
-      fs.writeFileSync(MAIN_SHEET_PATH, JSON.stringify(snapshot, null, 2), 'utf8');
-      res.json({ ok: true, updatedAt: snapshot.updatedAt });
+      atomicWriteJson(MAIN_SHEET_PATH, authoritativeLedger);
     } catch {
-      res.status(500).json({ error: 'Failed to save main sheet.' });
+      // Keep authoritative in-memory live state even if filesystem is read-only
     }
+
+    broadcastSseEvent('ledger:updated', {
+      ...authoritativeLedger,
+      clientId: typeof clientId === 'string' ? clientId.slice(0, 64) : '',
+    });
+
+    res.json({ ok: true, version: nextVersion, updatedAt });
+  });
+
+  // Issue Single-Use 30-Second Ticket for Real-Time SSE Stream
+  app.post('/api/ledger/stream-ticket', (req, res) => {
+    const token = extractBearer(req.headers.authorization);
+    const session = token ? verifySessionToken(token, ['OPERATOR', 'ADMIN']) : null;
+    if (!session) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    const ticket = crypto.randomBytes(24).toString('hex');
+    streamTickets.set(ticket, {
+      role: session.role,
+      sub: session.sub,
+      exp: Date.now() + 30_000,
+    });
+    res.json({ ok: true, ticket });
+  });
+
+  // Real-Time Server-Sent Events Stream (pushes every change live to all connected devices)
+  app.get('/api/ledger/stream', (req, res) => {
+    const ticket = typeof req.query.ticket === 'string' ? req.query.ticket : '';
+    const ticketInfo = ticket ? streamTickets.get(ticket) : undefined;
+    if (!ticketInfo || ticketInfo.exp <= Date.now()) {
+      res.status(401).json({ error: 'Invalid or expired stream ticket.' });
+      return;
+    }
+    streamTickets.delete(ticket);
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    sseClients.add(res);
+
+    // Send immediate authoritative snapshot upon connection / reconnection
+    res.write(`event: ledger:init\ndata: ${JSON.stringify(authoritativeLedger)}\n\n`);
+    res.write(
+      `event: operators:updated\ndata: ${JSON.stringify({ operators: getPublicOperators() })}\n\n`
+    );
+
+    req.on('close', () => {
+      sseClients.delete(res);
+    });
   });
 
   if (!IS_PROD) {
@@ -322,7 +551,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`RohimaVault server running on port ${PORT}`);
+    console.log(`RohimaVault live server running on port ${PORT}`);
   });
 }
 
