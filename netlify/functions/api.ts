@@ -2,7 +2,6 @@ import type { Config, Context } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
 import mainSheetSeed from '../../src/data/mainSheet.json';
-import operatorsSeed from '../../src/data/operators.json';
 
 // Salted scrypt digest of the configured admin password (used when ADMIN_PASSWORD env var is unset)
 const ADMIN_PASS_SALT = '653c04dfd5d9bb4c3fd136feeeb2a2a1';
@@ -75,10 +74,6 @@ function getVaultStore() {
 }
 
 function getSeededOperators(): OperatorRecord[] {
-  const raw = operatorsSeed as unknown;
-  if (Array.isArray(raw) && raw.length === 3) {
-    return (raw as OperatorRecord[]).map((op) => ({ ...op }));
-  }
   return DEFAULT_OPERATORS.map((op) => ({ ...op }));
 }
 
