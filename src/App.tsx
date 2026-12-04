@@ -592,8 +592,11 @@ export default function App() {
         return;
       }
 
-      // Ignore out-of-order stale payloads or self-originated echoes already applied locally
+      // Ignore out-of-order stale payloads or unchanged versions on live checks
       if (incomingVersion > 0 && incomingVersion < lastAppliedVersionRef.current) {
+        return;
+      }
+      if (isLiveUpdate && incomingVersion <= lastAppliedVersionRef.current) {
         return;
       }
       if (
@@ -633,26 +636,33 @@ export default function App() {
   const activeSessionToken = operatorSessionToken || adminSessionToken;
 
   const fetchLatestLedgerFromServer = useCallback(
-    async (token: string, showSyncToast = false) => {
+    async (token: string, onlyIfChanged = false) => {
       try {
-        const res = await fetch('/api/ledger', {
+        const sinceQuery =
+          onlyIfChanged && lastAppliedVersionRef.current > 0
+            ? `?sinceVersion=${encodeURIComponent(String(lastAppliedVersionRef.current))}`
+            : '';
+        const res = await fetch(`/api/ledger${sinceQuery}`, {
           cache: 'no-store',
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) return;
         const data = (await res.json()) as {
           ok?: boolean;
+          unchanged?: boolean;
           ledger?: {
             version?: number;
             updatedAt?: string;
             updatedBy?: string;
+            clientId?: string;
             customers?: Customer[];
             transactions?: CreditTransaction[];
             auditLogs?: AuditLog[];
           };
         };
+        if (data.unchanged) return;
         if (data.ok && data.ledger && Array.isArray(data.ledger.customers)) {
-          applyRemoteLedgerSnapshot(data.ledger, showSyncToast, token);
+          applyRemoteLedgerSnapshot(data.ledger, onlyIfChanged, token);
         }
       } catch {
         // ignore network hiccup; live sync will retry automatically
@@ -668,6 +678,7 @@ export default function App() {
     let eventSource: EventSource | null = null;
     let reconnectTimer: number | null = null;
     let pollTimer: number | null = null;
+    let lastFocusCheckAt = 0;
     let retryDelayMs = 1000;
 
     // Immediate initial pull of authoritative server state
@@ -682,33 +693,43 @@ export default function App() {
           operators?: PublicOperatorSeat[];
         };
         if (data.ok && Array.isArray(data.operators) && data.operators.length === 3) {
-          setOperators(data.operators);
-          setActiveOperatorSession((prev) =>
-            prev ? data.operators?.find((o) => o.seatId === prev.seatId) || prev : null
-          );
+          const incomingOps = data.operators;
+          setOperators((prev) => {
+            const changed =
+              prev.length !== incomingOps.length ||
+              prev.some((p, i) => p.username !== incomingOps[i].username);
+            return changed ? incomingOps : prev;
+          });
+          setActiveOperatorSession((prev) => {
+            if (!prev) return null;
+            const matched = incomingOps.find((o) => o.seatId === prev.seatId);
+            return matched && matched.username !== prev.username ? matched : prev;
+          });
         }
       } catch {
         // ignore transient refresh failure
       }
     };
 
-    const runLivePollTick = () => {
-      if (cancelled || document.hidden) return;
+    const checkForRemoteChanges = () => {
+      if (cancelled || document.hidden || pendingSavesRef.current > 0) return;
       void fetchLatestLedgerFromServer(activeSessionToken, true);
-      void refreshPublicOperators();
     };
 
     const handleVisibilityOrFocus = () => {
       if (cancelled || document.hidden) return;
-      void fetchLatestLedgerFromServer(activeSessionToken, true);
+      const now = Date.now();
+      if (now - lastFocusCheckAt < 5000) return;
+      lastFocusCheckAt = now;
+      checkForRemoteChanges();
       void refreshPublicOperators();
     };
 
-    const startPollingFallback = (intervalMs: number) => {
+    const startChangeOnlySync = (intervalMs: number) => {
       if (cancelled) return;
       if (pollTimer !== null) window.clearInterval(pollTimer);
-      const safeInterval = Math.max(2500, Math.min(intervalMs, 15000));
-      pollTimer = window.setInterval(runLivePollTick, safeInterval);
+      const safeInterval = Math.max(15000, Math.min(intervalMs, 60000));
+      pollTimer = window.setInterval(checkForRemoteChanges, safeInterval);
       window.addEventListener('focus', handleVisibilityOrFocus);
       document.addEventListener('visibilitychange', handleVisibilityOrFocus);
     };
@@ -731,9 +752,10 @@ export default function App() {
           ticket?: string;
         };
 
-        // Serverless deployments (e.g. Netlify Functions) use strong-consistency live polling
+        // Serverless deployments (e.g. Netlify Functions) sync immediately on every edit
+        // and only pull remote updates when another operator's version actually increases.
         if (ticketData.ok && ticketData.mode === 'poll') {
-          startPollingFallback(ticketData.pollIntervalMs || 3000);
+          startChangeOnlySync(ticketData.pollIntervalMs || 15000);
           return;
         }
 

@@ -27,6 +27,7 @@ interface LedgerSnapshot {
   version: number;
   updatedAt: string;
   updatedBy: string;
+  clientId?: string;
   customers: unknown[];
   transactions: unknown[];
   auditLogs: unknown[];
@@ -157,6 +158,7 @@ async function loadLedger(): Promise<LedgerSnapshot> {
         version: typeof stored.version === 'number' && stored.version >= 1 ? stored.version : 1,
         updatedAt: typeof stored.updatedAt === 'string' ? stored.updatedAt : seeded.updatedAt,
         updatedBy: typeof stored.updatedBy === 'string' ? stored.updatedBy : 'System',
+        clientId: typeof stored.clientId === 'string' ? stored.clientId : '',
         customers: stored.customers,
         transactions: Array.isArray(stored.transactions) ? stored.transactions : [],
         auditLogs: Array.isArray(stored.auditLogs) ? stored.auditLogs : [],
@@ -412,7 +414,7 @@ export default async function handler(req: Request, _context: Context): Promise<
       });
     }
 
-    // 7. Read Authoritative Live Ledger
+    // 7. Read Authoritative Live Ledger (supports ?sinceVersion= to skip unchanged reads)
     if (method === 'GET' && route === '/ledger') {
       const token = extractBearer(req);
       const session = token ? await verifySessionToken(token, ['OPERATOR', 'ADMIN']) : null;
@@ -420,7 +422,12 @@ export default async function handler(req: Request, _context: Context): Promise<
         return jsonResponse({ error: 'Authentication required.' }, 401);
       }
       const ledger = await loadLedger();
-      return jsonResponse({ ok: true, ledger });
+      const sinceParam = new URL(req.url).searchParams.get('sinceVersion');
+      const sinceVersion = sinceParam ? Number(sinceParam) : 0;
+      if (Number.isFinite(sinceVersion) && sinceVersion > 0 && ledger.version <= sinceVersion) {
+        return jsonResponse({ ok: true, unchanged: true, version: ledger.version });
+      }
+      return jsonResponse({ ok: true, unchanged: false, ledger });
     }
 
     // 8. Save Authoritative Live Ledger Update
@@ -432,7 +439,7 @@ export default async function handler(req: Request, _context: Context): Promise<
       }
 
       const body = await parseJsonBody(req);
-      const { customers, transactions, auditLogs, clientVersion } = body;
+      const { customers, transactions, auditLogs, clientId, clientVersion } = body;
       if (
         !Array.isArray(customers) ||
         !Array.isArray(transactions) ||
@@ -452,12 +459,14 @@ export default async function handler(req: Request, _context: Context): Promise<
       const nextVersion = Math.max(currentLedger.version, parsedClientVersion) + 1;
       const updatedAt = new Date().toISOString();
       const updatedBy = session.sub || 'Operator';
+      const normalizedClientId = typeof clientId === 'string' ? clientId.slice(0, 64) : '';
 
       const nextLedger: LedgerSnapshot = {
         synced: true,
         version: nextVersion,
         updatedAt,
         updatedBy,
+        clientId: normalizedClientId,
         customers,
         transactions,
         auditLogs,
@@ -467,7 +476,7 @@ export default async function handler(req: Request, _context: Context): Promise<
       return jsonResponse({ ok: true, version: nextVersion, updatedAt });
     }
 
-    // 9. Serverless Live Sync Handshake (instructs client to use strong-consistency live polling)
+    // 9. Serverless Sync Handshake (syncs immediately on change; checks quietly only if version changed)
     if (method === 'POST' && route === '/ledger/stream-ticket') {
       const token = extractBearer(req);
       const session = token ? await verifySessionToken(token, ['OPERATOR', 'ADMIN']) : null;
@@ -477,7 +486,7 @@ export default async function handler(req: Request, _context: Context): Promise<
       return jsonResponse({
         ok: true,
         mode: 'poll',
-        pollIntervalMs: 3000,
+        pollIntervalMs: 15000,
       });
     }
 

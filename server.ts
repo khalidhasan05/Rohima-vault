@@ -425,14 +425,23 @@ async function startServer() {
     });
   });
 
-  // Read Authoritative Live Ledger
+  // Read Authoritative Live Ledger (supports ?sinceVersion= to skip unchanged reads)
   app.get('/api/ledger', (req, res) => {
     const token = extractBearer(req.headers.authorization);
     if (!token || !verifySessionToken(token, ['OPERATOR', 'ADMIN'])) {
       res.status(401).json({ error: 'Authentication required.' });
       return;
     }
-    res.json({ ok: true, ledger: authoritativeLedger });
+    const sinceVersion = Number(req.query.sinceVersion || 0);
+    if (
+      Number.isFinite(sinceVersion) &&
+      sinceVersion > 0 &&
+      authoritativeLedger.version <= sinceVersion
+    ) {
+      res.json({ ok: true, unchanged: true, version: authoritativeLedger.version });
+      return;
+    }
+    res.json({ ok: true, unchanged: false, ledger: authoritativeLedger });
   });
 
   // Save & Broadcast Live Ledger Update to ALL Connected Clients Everywhere
